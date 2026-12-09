@@ -28,7 +28,7 @@ const ART: Record<LineVariant, { viewBox: string; strokeWidth: number; paths: St
     strokeWidth: 3.6,
     paths: [
       {
-        d: 'M105 188 V62 a17 17 0 0 1 34 0 V188 M105 132 H90 a10 10 0 0 1 -10 -10 V96 a11 11 0 0 1 22 0 V132 M139 148 H154 a10 10 0 0 1 10 10 V116 a11 11 0 0 1 -22 0 V148',
+        d: 'M105 188 V62 a17 17 0 0 1 34 0 V188 M105 132 H90 a10 10 0 0 1 -10 -10 V96 a11 11 0 0 1 22 0 V132 H105 M139 148 H154 a10 10 0 0 1 10 10 V116 a11 11 0 0 0 -22 0 V148 H139',
       },
       { d: 'M117 54 V188 M128 54 V188', opacity: 0.55, width: 2 },
       { d: 'M28 188 H212 M52 188 l8-15 8 15 M168 188 l7-12 7 12', opacity: 0.8, width: 2.4 },
@@ -36,7 +36,7 @@ const ART: Record<LineVariant, { viewBox: string; strokeWidth: number; paths: St
   },
   rio: {
     viewBox: '0 0 1200 130',
-    strokeWidth: 2.4,
+    strokeWidth: 2.9,
     paths: [
       { d: 'M0 66 C180 24 320 108 520 62 C720 16 860 104 1040 58 C1110 42 1160 52 1200 62' },
       { d: 'M0 90 C200 50 340 128 540 86 C740 42 880 126 1060 82 C1120 70 1170 78 1200 86', opacity: 0.55 },
@@ -50,7 +50,7 @@ const ART: Record<LineVariant, { viewBox: string; strokeWidth: number; paths: St
   },
   camino: {
     viewBox: '0 0 1200 130',
-    strokeWidth: 2.4,
+    strokeWidth: 3.6,
     paths: [
       { d: 'M-10 112 C240 60 420 130 640 84 C860 38 1020 96 1210 50' },
       { d: 'M982 46 l16-20 13 15 M1030 52 l13-16 11 12', opacity: 0.75, width: 2 },

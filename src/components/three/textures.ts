@@ -12,68 +12,99 @@ let crustCache: THREE.CanvasTexture | null = null
 let groundCache: THREE.CanvasTexture | null = null
 let glowCache: THREE.CanvasTexture | null = null
 
-/** Masa dorada: degradado cálido + manchas de horno y granos tostados. */
+/**
+ * Masa horneada en 1024: base dorada, manchas grandes de tostado, ampollitas con sombra propia,
+ * harina apenas visible y grietas finas. Todo se dibuja con offsets para que la textura tilee sin costura.
+ * La misma canvas sirve de bumpMap (las ampollas quedan en relieve).
+ */
 export function crustTexture(): THREE.CanvasTexture {
   if (crustCache) return crustCache
+  const S = 1024
   const rand = seeded(7)
   const c = document.createElement('canvas')
-  c.width = c.height = 512
+  c.width = c.height = S
   const ctx = c.getContext('2d')!
   ctx.fillStyle = '#e9ae5e'
-  ctx.fillRect(0, 0, 512, 512)
-  // Manchas de horno (dibujadas con offsets para que la textura tilee sin costura)
-  for (let i = 0; i < 260; i++) {
-    const x = rand() * 512, y = rand() * 512, r = 4 + rand() * 26
+  ctx.fillRect(0, 0, S, S)
+
+  const wrapped = (fn: (x: number, y: number) => void) => {
+    for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) fn(dx, dy)
+  }
+  const blotch = (x: number, y: number, r: number, col: string) => {
+    wrapped((dx, dy) => {
+      const rg = ctx.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r)
+      rg.addColorStop(0, col)
+      rg.addColorStop(1, 'rgba(0,0,0,0)')
+      ctx.fillStyle = rg
+      ctx.beginPath()
+      ctx.arc(x + dx, y + dy, r, 0, Math.PI * 2)
+      ctx.fill()
+    })
+  }
+
+  // Tostado grande y mediano
+  for (let i = 0; i < 80; i++) {
     const tone = rand()
-    const col = tone < 0.55 ? 'rgba(146,82,26,0.20)' : tone < 0.85 ? 'rgba(255,214,150,0.16)' : 'rgba(112,56,18,0.26)'
-    for (const dx of [-512, 0, 512]) {
-      for (const dy of [-512, 0, 512]) {
-        const rg = ctx.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r)
-        rg.addColorStop(0, col)
-        rg.addColorStop(1, 'rgba(0,0,0,0)')
-        ctx.fillStyle = rg
-        ctx.beginPath()
-        ctx.arc(x + dx, y + dy, r, 0, Math.PI * 2)
-        ctx.fill()
-      }
-    }
+    blotch(rand() * S, rand() * S, 70 + rand() * 190, tone < 0.6 ? 'rgba(150,84,26,0.13)' : 'rgba(255,214,150,0.11)')
   }
-  // Burbujitas de la masa
-  for (let i = 0; i < 900; i++) {
-    ctx.fillStyle = rand() < 0.5 ? 'rgba(255,230,180,0.35)' : 'rgba(122,66,22,0.30)'
-    ctx.beginPath()
-    ctx.arc(rand() * 512, rand() * 512, 0.6 + rand() * 1.8, 0, Math.PI * 2)
-    ctx.fill()
+  for (let i = 0; i < 170; i++) {
+    const tone = rand()
+    const col = tone < 0.55 ? 'rgba(146,82,26,0.22)' : tone < 0.85 ? 'rgba(255,214,150,0.17)' : 'rgba(112,56,18,0.28)'
+    blotch(rand() * S, rand() * S, 12 + rand() * 52, col)
   }
-  // Harina apenas visible en la superficie
-  for (let i = 0; i < 46; i++) {
-    const x = rand() * 512, y = rand() * 512, r = 8 + rand() * 30
-    const rg = ctx.createRadialGradient(x, y, 0, x, y, r)
-    rg.addColorStop(0, 'rgba(250,238,210,0.13)')
-    rg.addColorStop(1, 'rgba(250,238,210,0)')
-    ctx.fillStyle = rg
-    ctx.beginPath()
-    ctx.ellipse(x, y, r, r * 0.6, rand() * Math.PI, 0, Math.PI * 2)
-    ctx.fill()
+  // Ampollitas: luz arriba-izquierda + sombra abajo-derecha (relieve en el bump)
+  for (let i = 0; i < 150; i++) {
+    const x = rand() * S, y = rand() * S, r = 6 + rand() * 15
+    wrapped((dx, dy) => {
+      ctx.fillStyle = 'rgba(122,66,22,0.24)'
+      ctx.beginPath()
+      ctx.arc(x + dx + r * 0.35, y + dy + r * 0.4, r, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.fillStyle = 'rgba(255,228,170,0.3)'
+      ctx.beginPath()
+      ctx.arc(x + dx, y + dy, r * 0.72, 0, Math.PI * 2)
+      ctx.fill()
+    })
+  }
+  // Harina apenas visible
+  for (let i = 0; i < 34; i++) {
+    const x = rand() * S, y = rand() * S, r = 24 + rand() * 80
+    wrapped((dx, dy) => {
+      const rg = ctx.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r)
+      rg.addColorStop(0, 'rgba(250,238,210,0.15)')
+      rg.addColorStop(1, 'rgba(250,238,210,0)')
+      ctx.fillStyle = rg
+      ctx.beginPath()
+      ctx.ellipse(x + dx, y + dy, r, r * 0.62, rand() * Math.PI, 0, Math.PI * 2)
+      ctx.fill()
+    })
   }
   // Grietas finas del horneado
-  ctx.strokeStyle = 'rgba(122,66,22,0.32)'
-  ctx.lineWidth = 1.1
-  for (let i = 0; i < 30; i++) {
-    let x = rand() * 512, y = rand() * 512
+  ctx.strokeStyle = 'rgba(122,66,22,0.3)'
+  ctx.lineWidth = 1.6
+  for (let i = 0; i < 36; i++) {
+    let x = rand() * S, y = rand() * S
     ctx.beginPath()
     ctx.moveTo(x, y)
     const segs = 2 + Math.floor(rand() * 3)
     for (let sLine = 0; sLine < segs; sLine++) {
-      x += (rand() - 0.5) * 26
-      y += (rand() - 0.5) * 26
+      x += (rand() - 0.5) * 52
+      y += (rand() - 0.5) * 52
       ctx.lineTo(x, y)
     }
     ctx.stroke()
   }
+  // Grano fino
+  for (let i = 0; i < 700; i++) {
+    const x = rand() * S, y = rand() * S
+    ctx.fillStyle = rand() < 0.5 ? 'rgba(255,230,180,0.3)' : 'rgba(122,66,22,0.26)'
+    ctx.beginPath()
+    ctx.arc(x, y, 0.8 + rand() * 2.2, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
   const tex = new THREE.CanvasTexture(c)
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping
-  tex.repeat.set(0.32, 0.32)
   tex.colorSpace = THREE.SRGBColorSpace
   tex.anisotropy = 4
   crustCache = tex

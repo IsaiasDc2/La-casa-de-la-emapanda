@@ -12,6 +12,7 @@ const chapter = (n: number) => String(n).padStart(2, '0')
 export function useStoryMotion(scope: RefObject<HTMLDivElement | null>) {
   useGSAP(() => {
     gsap.registerPlugin(ScrollTrigger)
+    ScrollTrigger.config({ ignoreMobileResize: true })
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
       gsap.from('[data-hero]', { opacity: 0.72, y: 16, stagger: 0.105, duration: 0.8, ease: 'power2.out' })

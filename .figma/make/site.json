@@ -1,8 +1,11 @@
 {
-  "title": "La Casa de la Empanada — Empanadas artesanales argentinas",
-  "description": "Empanadas artesanales de carne y pollo, fritas o al horno. Elegí tus favoritas y armá tu pedido.",
+  "title": "La Casa de la Empanada — El sabor del norte, en cada mordisco",
+  "description": "Empanadas artesanales de carne y pollo, fritas o al horno, hechas a mano. Elegí tus favoritas y armá tu pedido.",
+  "icons": {
+    "icon": "/logo-mordida.svg"
+  },
   "robots": {
-    "index": false
+    "index": true
   },
   "accessibility": {
     "addBypassLinks": false,

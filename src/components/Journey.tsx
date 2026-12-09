@@ -54,6 +54,7 @@ export function Journey() {
   useEffect(() => {
     if (reduced) return
     gsap.registerPlugin(ScrollTrigger)
+    ScrollTrigger.config({ ignoreMobileResize: true })
     const section = sectionRef.current
     if (!section) return
     const ctx = gsap.context(() => {
@@ -64,7 +65,7 @@ export function Journey() {
           trigger: section,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.55,
+          scrub: 0.3,
           onUpdate: self => {
             progressRef.current = self.progress
             const idx = sceneIndex(self.progress)

@@ -2,6 +2,7 @@ import { Suspense, useEffect, useMemo, useRef, type ReactNode, type RefObject } 
 import * as THREE from 'three'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Float } from '@react-three/drei'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { EmpanadaClosed, EmpanadaPrep, OpenEmpanada, TINTS, type EmpanadaTint } from './EmpanadaModel'
 import { Landscape } from './Landscape'
 import { IngredientsOrbit } from './IngredientsOrbit'
@@ -50,6 +51,24 @@ function sampleNum(p: number, stops: number[]) {
   while (i < STOPS_P.length - 2 && p > STOPS_P[i + 1]) i++
   const t = THREE.MathUtils.smoothstep(THREE.MathUtils.clamp((p - STOPS_P[i]) / (STOPS_P[i + 1] - STOPS_P[i]), 0, 1), 0, 1)
   return lerp(stops[i], stops[i + 1], t)
+}
+
+/** Iluminación de entorno suave (reflejos realistas en masa y relleno) sin assets externos. */
+function EnvironmentLights() {
+  const gl = useThree(s => s.gl)
+  const scene = useThree(s => s.scene)
+  useEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl)
+    const rt = pmrem.fromScene(new RoomEnvironment(), 0.04)
+    scene.environment = rt.texture
+    if ('environmentIntensity' in scene) scene.environmentIntensity = 0.45
+    return () => {
+      scene.environment = null
+      rt.dispose()
+      pmrem.dispose()
+    }
+  }, [gl, scene])
+  return null
 }
 
 function VariantEmp({ tint, position, rotationY, scale = 1, lite = false }: { tint: EmpanadaTint; position: [number, number, number]; rotationY: number; scale?: number; lite?: boolean }) {
@@ -147,16 +166,17 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
     const flapTarget = ss(p, 0.615, 0.675) * (1 - ss(p, 0.705, 0.775))
     const variantsTarget = ss(p, 0.805, 0.895)
     const closeup = win(p, 0.27, 0.34, 0.4, 0.46)
+    if (s.mobileF > 0.01) dist *= 1 + 0.5 * s.mobileF * closeup
     const glow = win(p, 0.66, 0.74, 0.74, 0.84)
 
-    s.emp.x = THREE.MathUtils.damp(s.emp.x, tmpEmp.x, 4.5, d)
-    s.emp.y = THREE.MathUtils.damp(s.emp.y, tmpEmp.y, 4.5, d)
-    s.emp.z = THREE.MathUtils.damp(s.emp.z, tmpEmp.z, 4.5, d)
+    s.emp.x = THREE.MathUtils.damp(s.emp.x, tmpEmp.x, 7, d)
+    s.emp.y = THREE.MathUtils.damp(s.emp.y, tmpEmp.y, 7, d)
+    s.emp.z = THREE.MathUtils.damp(s.emp.z, tmpEmp.z, 7, d)
     s.open = THREE.MathUtils.damp(s.open, openT, 5, d)
     s.ing = THREE.MathUtils.damp(s.ing, ingT, 5, d)
     s.flap = THREE.MathUtils.damp(s.flap, flapTarget, 5, d)
     s.prep = THREE.MathUtils.damp(s.prep, prepWin, 5, d)
-    s.variants = THREE.MathUtils.damp(s.variants, variantsTarget, 4, d)
+    s.variants = THREE.MathUtils.damp(s.variants, variantsTarget, 6, d)
 
     // Rotación de la protagonista: gira suave y encarándose a la cámara en la preparación.
     if (s.prep > 0.03 || s.variants > 0.03) {
@@ -220,9 +240,9 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
     if (!reduced) tmpLook.x *= 1 - 0.6 * s.mobileF
     tmpLook.add(s.emp)
     tmpLook.y += (reduced ? 0.25 : -1.4) * s.mobileF
-    s.look.x = THREE.MathUtils.damp(s.look.x, tmpLook.x, 6.5, d)
-    s.look.y = THREE.MathUtils.damp(s.look.y, tmpLook.y, 6.5, d)
-    s.look.z = THREE.MathUtils.damp(s.look.z, tmpLook.z, 6.5, d)
+    s.look.x = THREE.MathUtils.damp(s.look.x, tmpLook.x, 9, d)
+    s.look.y = THREE.MathUtils.damp(s.look.y, tmpLook.y, 9, d)
+    s.look.z = THREE.MathUtils.damp(s.look.z, tmpLook.z, 9, d)
     const px = three.pointer.x * 0.35 * motionF
     const py = three.pointer.y * 0.18 * motionF
     tmpCam.set(
@@ -230,22 +250,23 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
       s.look.y + dist * Math.sin(el) + py,
       s.look.z + dist * Math.cos(el) * Math.cos(az),
     )
-    three.camera.position.x = THREE.MathUtils.damp(three.camera.position.x, tmpCam.x, 6.5, d)
-    three.camera.position.y = THREE.MathUtils.damp(three.camera.position.y, tmpCam.y, 6.5, d)
-    three.camera.position.z = THREE.MathUtils.damp(three.camera.position.z, tmpCam.z, 6.5, d)
+    three.camera.position.x = THREE.MathUtils.damp(three.camera.position.x, tmpCam.x, 9, d)
+    three.camera.position.y = THREE.MathUtils.damp(three.camera.position.y, tmpCam.y, 9, d)
+    three.camera.position.z = THREE.MathUtils.damp(three.camera.position.z, tmpCam.z, 9, d)
     three.camera.lookAt(s.look)
   })
 
   const content: ReactNode = (
     <>
       <fog attach="fog" args={['#eaa66b', 20, 56]} />
-      <ambientLight intensity={0.8} color="#ffd9b0" />
+      <EnvironmentLights />
+      <ambientLight intensity={0.45} color="#ffd9b0" />
       <directionalLight
         position={[6, 10, 5]}
-        intensity={2.6}
+        intensity={2.25}
         color="#ffb066"
         castShadow
-        shadow-mapSize={[mobile ? 1024 : 2048, mobile ? 1024 : 2048]}
+        shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0004}
         shadow-camera-left={-12}
         shadow-camera-right={12}
@@ -318,7 +339,10 @@ export default function EmpanadaScene({
       frameloop={active ? (mobile || reduced ? 'demand' : 'always') : 'never'}
       camera={{ fov: 44, near: 0.1, far: 140, position: [5.4, 1.6, 7.6] }}
       gl={{ antialias: !mobile, powerPreference: 'high-performance', alpha: true }}
-      onCreated={() => onReady?.()}
+      onCreated={({ gl }) => {
+        gl.toneMappingExposure = 1.06
+        onReady?.()
+      }}
       onError={() => onError?.()}
       aria-hidden="true"
     >
