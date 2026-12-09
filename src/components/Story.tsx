@@ -21,7 +21,6 @@ export function useStoryMotion(scope: RefObject<HTMLDivElement | null>) {
       })
     })
     media.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
-      gsap.to('.hero-photo img', { scale: 1.045, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
       gsap.fromTo('.history-photo img', { yPercent: -4 }, { yPercent: 4, ease: 'none', scrollTrigger: { trigger: '.history', scrub: true } })
       gsap.to('.oven .scenic-photo img', { scale: 1.045, ease: 'none', scrollTrigger: { trigger: '.oven', scrub: true } })
       const frames = gsap.utils.toArray<HTMLElement>('.process-frame')

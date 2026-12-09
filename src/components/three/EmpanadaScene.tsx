@@ -334,7 +334,7 @@ export default function EmpanadaScene({
 }) {
   return (
     <Canvas
-      shadows
+      shadows="percentage"
       dpr={mobile ? [1, 1.25] : [1, 1.75]}
       frameloop={active ? (mobile || reduced ? 'demand' : 'always') : 'never'}
       camera={{ fov: 44, near: 0.1, far: 140, position: [5.4, 1.6, 7.6] }}
