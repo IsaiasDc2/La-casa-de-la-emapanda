@@ -56,8 +56,8 @@ function empanadaShellGeometry(topAmp: number, botAmp: number, seed = 1) {
 
   const pushVert = (p: ShellPoint, z: number, i: number, j: number, k: number) => {
     positions.push(p.x, p.y, z)
-    const base = 0.82 + 0.24 * p.puff
-    const shade = base * (0.95 + hash3(i, j, k, seed) * 0.09) * (k === 2 ? 0.8 : 1)
+    const base = 0.88 + 0.18 * p.puff
+    const shade = base * (0.95 + hash3(i, j, k, seed) * 0.09) * (k === 2 ? 0.82 : 1)
     colors.push(shade, shade * 0.99, shade * 0.96)
     uvs.push(p.x / R * 0.8 + 0.8, p.y / R * 0.75 + 0.05)
   }
@@ -120,7 +120,7 @@ function Braid({ z, color, scale = 1, lite = false, radial = 0.995 }: { z: numbe
   const cordGeo = useMemo(() => {
     const pts: THREE.Vector3[] = []
     for (let i = 0; i <= 24; i++) pts.push(rimPoint(Math.PI * 0.06 + (i / 24) * Math.PI * 0.88, z, radial))
-    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, 0.045, 8, false)
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, 0.05, 8, false)
   }, [z, radial])
   const knots = useMemo(() => {
     const arr: { pos: THREE.Vector3; rotZ: number; twist: number }[] = []
@@ -139,7 +139,7 @@ function Braid({ z, color, scale = 1, lite = false, radial = 0.995 }: { z: numbe
       {knots.map((k, i) => (
         <group key={i} position={k.pos} rotation={[0, 0, k.rotZ]}>
           <mesh rotation={[k.twist, 0, 0]} castShadow={!lite}>
-            <capsuleGeometry args={[0.055, 0.19, 4, 10]} />
+            <capsuleGeometry args={[0.072, 0.2, 4, 10]} />
             <meshStandardMaterial color={i % 2 === 0 ? light : color} roughness={0.8} />
           </mesh>
         </group>
@@ -162,44 +162,93 @@ function Crust({ color }: { color: string }) {
   )
 }
 
-type FillingChunk = { pos: [number, number, number]; rot: [number, number, number]; scale: number; color: string; kind: 'meat' | 'cream' | 'pepper' | 'egg' | 'yolk' | 'olive' | 'onion' }
+const MEAT_COLORS = ['#6e3b22', '#7d4a2a', '#5d2f1c', '#8a5a34', '#75452a'].map(c => new THREE.Color(c))
+const VEG_COLORS = [
+  { c: new THREE.Color('#4a7a2e'), w: 0.45 }, // morrón verde
+  { c: new THREE.Color('#e9dcbc'), w: 0.35 }, // cebolla
+  { c: new THREE.Color('#b62a18'), w: 0.2 }, // morrón rojo
+]
 
-/** Relleno visible: montículo jugoso de carne con cebolla, morrón, huevo y aceituna (según ingredientes reales). */
+function pickWeighted(rand: () => number, items: { c: THREE.Color; w: number }[]) {
+  let x = rand()
+  for (const it of items) {
+    if (x < it.w) return it.c
+    x -= it.w
+  }
+  return items[items.length - 1].c
+}
+
+/**
+ * Relleno como la foto de referencia: carne picada fina y jugosa que cubre casi toda la
+ * medialuna, con apenas cebolla y morrón picados. Instanciado (1 draw call por capa).
+ */
 export function Filling({ seed = 11, lite = false }: { seed?: number; flat?: boolean; lite?: boolean }) {
-  const chunks = useMemo<FillingChunk[]>(() => {
+  const crumbles = useMemo(() => {
     const rand = seeded(seed)
-    const meat = ['#7d3620', '#8a4426', '#6e2b1c', '#96502e']
-    const arr: FillingChunk[] = []
-    const kinds: FillingChunk['kind'][] = ['meat', 'meat', 'meat', 'meat', 'cream', 'pepper', 'egg', 'yolk', 'olive', 'onion']
-    for (let i = 0; i < 36; i++) {
-      const a = rand() * Math.PI
-      const rr = Math.sqrt(rand()) * (R - 0.42)
-      const kind = kinds[Math.floor(rand() * kinds.length)]
-      const color =
-        kind === 'meat' ? meat[Math.floor(rand() * meat.length)]
-        : kind === 'cream' ? '#ead9b4'
-        : kind === 'egg' ? '#f3e7cb'
-        : kind === 'yolk' ? '#cd8433'
-        : kind === 'olive' ? '#39401f'
-        : kind === 'onion' ? '#efe3cc'
-        : rand() < 0.55 ? '#b62a18' : '#3f7028' // pepper: rojo o verde
-      arr.push({
-        pos: [Math.cos(a) * rr * SX * 0.92, Math.sin(a) * rr * 0.92 + 0.1, 0.22 + rand() * 0.16],
-        rot: [rand() * 3, rand() * 3, rand() * 3],
-        scale: 0.09 + rand() * 0.09,
-        color,
-        kind,
-      })
+    const count = lite ? 110 : 175
+    const geo = new THREE.DodecahedronGeometry(1, 0)
+    const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.52, envMapIntensity: 0.35, flatShading: true })
+    const mesh = new THREE.InstancedMesh(geo, mat, count)
+    mesh.castShadow = !lite
+    const dummy = new THREE.Object3D()
+    const col = new THREE.Color()
+    const centers = [[-0.52, 0.48], [0.18, 0.7], [0.66, 0.42]] as const
+    for (let i = 0; i < count; i++) {
+      const cen = centers[Math.floor(rand() * centers.length)]
+      let x = cen[0] + (rand() - 0.5) * 1.15
+      let y = cen[1] + (rand() - 0.5) * 0.75
+      const rad = Math.hypot(x / SX, y)
+      if (rad > R - 0.28) { const k = (R - 0.28) / rad; x *= k; y *= k }
+      y = Math.max(0.07, y)
+      const s = 0.05 + rand() * 0.06
+      dummy.position.set(x, y, 0.3 + rand() * 0.14)
+      dummy.rotation.set(rand() * 3, rand() * 3, rand() * 3)
+      dummy.scale.set(s * 1.5, s * 0.85, s * 1.1)
+      dummy.updateMatrix()
+      mesh.setMatrixAt(i, dummy.matrix)
+      col.copy(MEAT_COLORS[Math.floor(rand() * MEAT_COLORS.length)])
+      col.offsetHSL(0, 0, (rand() - 0.5) * 0.05)
+      mesh.setColorAt(i, col)
     }
-    return arr
-  }, [seed])
+    mesh.instanceMatrix.needsUpdate = true
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+    return mesh
+  }, [seed, lite])
+
+  const vegBits = useMemo(() => {
+    const rand = seeded(seed + 77)
+    const count = lite ? 34 : 54
+    const geo = new THREE.BoxGeometry(1, 0.55, 0.7)
+    const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.42, envMapIntensity: 0.4 })
+    const mesh = new THREE.InstancedMesh(geo, mat, count)
+    const dummy = new THREE.Object3D()
+    const centers = [[-0.52, 0.48], [0.18, 0.7], [0.66, 0.42]] as const
+    for (let i = 0; i < count; i++) {
+      const cen = centers[Math.floor(rand() * centers.length)]
+      let x = cen[0] + (rand() - 0.5) * 1.05
+      let y = cen[1] + (rand() - 0.5) * 0.7
+      const rad = Math.hypot(x / SX, y)
+      if (rad > R - 0.3) { const k = (R - 0.3) / rad; x *= k; y *= k }
+      y = Math.max(0.07, y)
+      const s = 0.06 + rand() * 0.07
+      dummy.position.set(x, y, 0.36 + rand() * 0.12)
+      dummy.rotation.set(rand() * 3, rand() * 3, rand() * 3)
+      dummy.scale.set(s * 1.6, s, s * 1.2)
+      dummy.updateMatrix()
+      mesh.setMatrixAt(i, dummy.matrix)
+      mesh.setColorAt(i, pickWeighted(rand, VEG_COLORS))
+    }
+    mesh.instanceMatrix.needsUpdate = true
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+    return mesh
+  }, [seed, lite])
 
   const mound = useMemo(
     () =>
       [
-        { pos: [-0.55, 0.5, 0.1] as const, scale: [0.85, 0.5, 0.22] as const, rot: 0.4 },
-        { pos: [0.15, 0.72, 0.14] as const, scale: [0.95, 0.55, 0.24] as const, rot: -0.3 },
-        { pos: [0.62, 0.42, 0.09] as const, scale: [0.7, 0.45, 0.2] as const, rot: 0.9 },
+        { pos: [-0.52, 0.48, 0.1] as const, scale: [1.0, 0.56, 0.24] as const, rot: 0.4 },
+        { pos: [0.18, 0.7, 0.14] as const, scale: [1.12, 0.62, 0.27] as const, rot: -0.3 },
+        { pos: [0.66, 0.42, 0.09] as const, scale: [0.85, 0.5, 0.22] as const, rot: 0.9 },
       ],
     [],
   )
@@ -209,45 +258,11 @@ export function Filling({ seed = 11, lite = false }: { seed?: number; flat?: boo
       {mound.map((m, i) => (
         <mesh key={i} position={[m.pos[0], m.pos[1], m.pos[2]]} rotation={[0, 0, m.rot]} scale={[m.scale[0], m.scale[1], m.scale[2]]} castShadow>
           <sphereGeometry args={[1, 18, 12]} />
-          <meshStandardMaterial color="#6e3420" roughness={0.62} bumpMap={crustTexture()} bumpScale={0.8} envMapIntensity={0.35} />
+          <meshStandardMaterial color="#71402a" roughness={0.72} map={crustTexture()} bumpMap={crustTexture()} bumpScale={1.4} envMapIntensity={0.3} />
         </mesh>
       ))}
-      {chunks.map((c, i) => {
-        if (c.kind === 'pepper')
-          return (
-            <mesh key={i} position={c.pos} rotation={c.rot} scale={c.scale * 9} castShadow={!lite}>
-              <torusGeometry args={[0.11, 0.034, 8, 14, 1.5]} />
-              <meshStandardMaterial color={c.color} roughness={0.38} envMapIntensity={0.4} />
-            </mesh>
-          )
-        if (c.kind === 'onion')
-          return (
-            <mesh key={i} position={c.pos} rotation={c.rot} scale={c.scale * 9} castShadow={!lite}>
-              <torusGeometry args={[0.13, 0.018, 6, 14, 1.2]} />
-              <meshStandardMaterial color={c.color} roughness={0.3} transparent opacity={0.92} envMapIntensity={0.6} />
-            </mesh>
-          )
-        if (c.kind === 'olive')
-          return (
-            <mesh key={i} position={c.pos} rotation={c.rot} scale={c.scale * 9} castShadow={!lite}>
-              <cylinderGeometry args={[0.075, 0.075, 0.035, 12]} />
-              <meshStandardMaterial color={c.color} roughness={0.32} envMapIntensity={0.6} />
-            </mesh>
-          )
-        if (c.kind === 'meat')
-          return (
-            <mesh key={i} position={c.pos} rotation={c.rot} scale={[c.scale * 1.5, c.scale * 0.9, c.scale * 1.1]} castShadow={!lite}>
-              <dodecahedronGeometry args={[1, 0]} />
-              <meshStandardMaterial color={c.color} roughness={0.4} envMapIntensity={0.5} flatShading />
-            </mesh>
-          )
-        return (
-          <mesh key={i} position={c.pos} rotation={c.rot} scale={[c.scale * 1.25, c.scale * 0.55, c.scale]} castShadow={!lite}>
-            <sphereGeometry args={[1, 10, 8]} />
-            <meshStandardMaterial color={c.color} roughness={0.5} envMapIntensity={0.35} />
-          </mesh>
-        )
-      })}
+      <primitive object={crumbles} />
+      <primitive object={vegBits} />
     </group>
   )
 }
@@ -293,8 +308,8 @@ export function EmpanadaClosed({ tint, seed = 5, lite = false }: { tint: Empanad
       <mesh geometry={geo} castShadow receiveShadow>
         <Crust color={tint.shell} />
       </mesh>
-      <Braid z={0.3} color={tint.braid} radial={0.955} lite={lite} />
-      <Braid z={-0.12} color={tint.braid} radial={0.985} scale={0.94} lite={lite} />
+      <Braid z={0.34} color={tint.braid} radial={0.94} lite={lite} />
+      <Braid z={-0.13} color={tint.braid} radial={0.97} scale={0.94} lite={lite} />
     </group>
   )
 }
@@ -335,8 +350,8 @@ export function EmpanadaPrep({
           <Crust color={tint.shell} />
         </mesh>
         <group ref={braidWrapRef} position={[0, 0, 0.06]}>
-          <Braid z={0.24} color={tint.braid} radial={0.955} lite={lite} />
-          <Braid z={-0.18} color={tint.braid} radial={0.985} scale={0.94} lite={lite} />
+          <Braid z={0.28} color={tint.braid} radial={0.94} lite={lite} />
+          <Braid z={-0.19} color={tint.braid} radial={0.97} scale={0.94} lite={lite} />
         </group>
       </group>
     </group>
@@ -352,7 +367,7 @@ export function OpenEmpanada({ tint, lite = false }: { tint: EmpanadaTint; lite?
       <mesh geometry={baseGeo} position={[0, 0, -0.02]} castShadow receiveShadow>
         <Crust color="#eec27f" />
       </mesh>
-      <Filling seed={47} flat lite={lite} />
+      <Filling seed={47} lite={lite} />
       <Steam />
       <group rotation={[-2.8, 0, 0]}>
         <mesh geometry={flapGeo} position={[0, 0, 0.05]} castShadow>
@@ -364,7 +379,7 @@ export function OpenEmpanada({ tint, lite = false }: { tint: EmpanadaTint; lite?
 }
 
 export const TINTS: Record<'horno' | 'frita' | 'suave', EmpanadaTint> = {
-  horno: { name: 'Al horno', shell: '#e9bc7a', braid: '#754a1c' },
-  frita: { name: 'Frita', shell: '#c98a4b', braid: '#6b3d14' },
-  suave: { name: 'Dorada suave', shell: '#f0d29a', braid: '#7f551f' },
+  horno: { name: 'Al horno', shell: '#f2dcb4', braid: '#b0824c' },
+  frita: { name: 'Frita', shell: '#dba968', braid: '#8a5a28' },
+  suave: { name: 'Dorada suave', shell: '#f7e7c4', braid: '#a67c3f' },
 }

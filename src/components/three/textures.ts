@@ -24,7 +24,7 @@ export function crustTexture(): THREE.CanvasTexture {
   const c = document.createElement('canvas')
   c.width = c.height = S
   const ctx = c.getContext('2d')!
-  ctx.fillStyle = '#e9ae5e'
+  ctx.fillStyle = '#eec687'
   ctx.fillRect(0, 0, S, S)
 
   const wrapped = (fn: (x: number, y: number) => void) => {
@@ -49,7 +49,7 @@ export function crustTexture(): THREE.CanvasTexture {
   }
   for (let i = 0; i < 170; i++) {
     const tone = rand()
-    const col = tone < 0.55 ? 'rgba(146,82,26,0.22)' : tone < 0.85 ? 'rgba(255,214,150,0.17)' : 'rgba(112,56,18,0.28)'
+    const col = tone < 0.55 ? 'rgba(146,82,26,0.27)' : tone < 0.85 ? 'rgba(255,214,150,0.17)' : 'rgba(112,56,18,0.28)'
     blotch(rand() * S, rand() * S, 12 + rand() * 52, col)
   }
   // Ampollitas: luz arriba-izquierda + sombra abajo-derecha (relieve en el bump)
