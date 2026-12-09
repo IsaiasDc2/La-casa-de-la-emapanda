@@ -1,6 +1,6 @@
-import { Suspense, useMemo, useRef, type ReactNode, type RefObject } from 'react'
+import { Suspense, useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react'
 import * as THREE from 'three'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Float } from '@react-three/drei'
 import { EmpanadaClosed, EmpanadaPrep, OpenEmpanada, TINTS, type EmpanadaTint } from './EmpanadaModel'
 import { Landscape } from './Landscape'
@@ -52,12 +52,12 @@ function sampleNum(p: number, stops: number[]) {
   return lerp(stops[i], stops[i + 1], t)
 }
 
-function VariantEmp({ tint, position, rotationY, scale = 1 }: { tint: EmpanadaTint; position: [number, number, number]; rotationY: number; scale?: number }) {
+function VariantEmp({ tint, position, rotationY, scale = 1, lite = false }: { tint: EmpanadaTint; position: [number, number, number]; rotationY: number; scale?: number; lite?: boolean }) {
   return (
     <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       <Float speed={1.3} rotationIntensity={0.12} floatIntensity={0.3}>
-        <group rotation={[-1.02, 0, 0.05]} position={[0, -0.5, 0]}>
-          <EmpanadaClosed tint={tint} />
+        <group rotation={[-0.88, 0, 0.05]} position={[0, -0.5, 0]}>
+          <EmpanadaClosed tint={tint} lite={lite} />
         </group>
       </Float>
     </group>
@@ -66,6 +66,13 @@ function VariantEmp({ tint, position, rotationY, scale = 1 }: { tint: EmpanadaTi
 
 function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: RefObject<number>; mobile: boolean; reduced?: boolean }) {
   const motionF = reduced ? 0 : 1
+  // En celular/modo reducido se renderiza a fps tapados (demand + invalidación periódica).
+  const invalidate = useThree(s => s.invalidate)
+  useEffect(() => {
+    if (!mobile && !reduced) return
+    const iv = setInterval(() => invalidate(), reduced ? 120 : 33)
+    return () => clearInterval(iv)
+  }, [mobile, reduced, invalidate])
   const mainRef = useRef<THREE.Group>(null)
   const spinRef = useRef<THREE.Group>(null)
   const tiltRef = useRef<THREE.Group>(null)
@@ -95,7 +102,7 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
   const tmpCam = useMemo(() => new THREE.Vector3(), [])
 
   const particleGeo = useMemo(() => {
-    const n = mobile ? 160 : 340
+    const n = mobile ? 90 : 340
     const pos = new Float32Array(n * 3)
     let seed = 99
     const rand = () => {
@@ -125,9 +132,9 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
     let dist = sampleNum(p, DIST)
 
     s.mobileF = THREE.MathUtils.damp(s.mobileF, mobile ? 1 : 0, 5, d)
-    tmpEmp.x *= 1 - 0.85 * s.mobileF
-    tmpEmp.y += 1.12 * s.mobileF * (reduced ? 0.5 : 1)
-    dist *= 1 + 0.55 * s.mobileF
+    tmpEmp.x *= 1 - 0.92 * s.mobileF
+    tmpEmp.y += 1.7 * s.mobileF * (reduced ? 0.5 : 1)
+    dist *= 1 + 0.5 * s.mobileF
     if (reduced) {
       // Banner fijo: cámara más cerca y centrada que en el recorrido a pantalla completa.
       dist = mobile ? 6.4 : 5.6
@@ -169,7 +176,7 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
     }
     if (spinRef.current) spinRef.current.rotation.y = s.angle
     if (tiltRef.current) {
-      const targetTilt = -1.02 - s.prep * 0.5
+      const targetTilt = -1.02 - s.prep * 0.5 + s.variants * 0.18
       tiltRef.current.rotation.x = THREE.MathUtils.damp(tiltRef.current.rotation.x, targetTilt, 4, d)
     }
     if (flapRef.current) flapRef.current.rotation.x = -2.7 * s.flap
@@ -182,7 +189,7 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
       braidWrapRef.current.scale.setScalar(braidT)
     }
     if (openRef.current) {
-      openRef.current.position.set(s.emp.x + 1.65, s.emp.y - 0.35 + 0.9 * s.mobileF, s.emp.z + 1.15)
+      openRef.current.position.set(s.emp.x + 1.65 * (1 - 0.35 * s.mobileF), s.emp.y - 0.35 + 0.9 * s.mobileF, s.emp.z + 1.15)
       openRef.current.rotation.y = s.angle * 0.5 - 0.45
       openRef.current.scale.setScalar(Math.max(0.001, s.open * 0.74))
       openRef.current.visible = s.open > 0.01
@@ -191,13 +198,13 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
       s.ingRot += d * 0.22
       ingredientsRef.current.position.set(s.emp.x, s.emp.y + 0.1 + 0.9 * s.mobileF, s.emp.z)
       ingredientsRef.current.rotation.y = s.ingRot
-      ingredientsRef.current.scale.setScalar(Math.max(0.001, s.ing))
+      ingredientsRef.current.scale.setScalar(Math.max(0.001, s.ing * (1 - 0.35 * s.mobileF)))
       ingredientsRef.current.visible = s.ing > 0.01
     }
     if (variantsRef.current) {
       variantsRef.current.position.set(s.emp.x, s.emp.y + 0.18, s.emp.z - 0.2)
       variantsRef.current.rotation.y = THREE.MathUtils.damp(variantsRef.current.rotation.y, -0.1, 2, d)
-      variantsRef.current.scale.setScalar(Math.max(0.001, s.variants))
+      variantsRef.current.scale.setScalar(Math.max(0.001, s.variants * (1 - 0.3 * s.mobileF)))
       variantsRef.current.visible = s.variants > 0.01
     }
     if (ovenLightRef.current) {
@@ -210,11 +217,12 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
     }
 
     // Cámara cinematográfica + parallax leve con el puntero.
+    if (!reduced) tmpLook.x *= 1 - 0.6 * s.mobileF
     tmpLook.add(s.emp)
-    tmpLook.y += 0.9 * s.mobileF
-    s.look.x = THREE.MathUtils.damp(s.look.x, tmpLook.x, 5, d)
-    s.look.y = THREE.MathUtils.damp(s.look.y, tmpLook.y, 5, d)
-    s.look.z = THREE.MathUtils.damp(s.look.z, tmpLook.z, 5, d)
+    tmpLook.y += (reduced ? 0.25 : -1.4) * s.mobileF
+    s.look.x = THREE.MathUtils.damp(s.look.x, tmpLook.x, 6.5, d)
+    s.look.y = THREE.MathUtils.damp(s.look.y, tmpLook.y, 6.5, d)
+    s.look.z = THREE.MathUtils.damp(s.look.z, tmpLook.z, 6.5, d)
     const px = three.pointer.x * 0.35 * motionF
     const py = three.pointer.y * 0.18 * motionF
     tmpCam.set(
@@ -222,9 +230,9 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
       s.look.y + dist * Math.sin(el) + py,
       s.look.z + dist * Math.cos(el) * Math.cos(az),
     )
-    three.camera.position.x = THREE.MathUtils.damp(three.camera.position.x, tmpCam.x, 5, d)
-    three.camera.position.y = THREE.MathUtils.damp(three.camera.position.y, tmpCam.y, 5, d)
-    three.camera.position.z = THREE.MathUtils.damp(three.camera.position.z, tmpCam.z, 5, d)
+    three.camera.position.x = THREE.MathUtils.damp(three.camera.position.x, tmpCam.x, 6.5, d)
+    three.camera.position.y = THREE.MathUtils.damp(three.camera.position.y, tmpCam.y, 6.5, d)
+    three.camera.position.z = THREE.MathUtils.damp(three.camera.position.z, tmpCam.z, 6.5, d)
     three.camera.lookAt(s.look)
   })
 
@@ -256,7 +264,7 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
         <group ref={spinRef}>
           <group ref={tiltRef} rotation={[-1.02, 0, 0.05]}>
             <group position={[0, -0.72, 0]}>
-              <EmpanadaPrep flapRef={flapRef} fillingRef={fillingRef} braidWrapRef={braidWrapRef} tint={TINTS.horno} />
+              <EmpanadaPrep flapRef={flapRef} fillingRef={fillingRef} braidWrapRef={braidWrapRef} tint={TINTS.horno} lite={mobile} />
             </group>
           </group>
         </group>
@@ -265,7 +273,7 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
       {/* abierta con relleno visible */}
       <group ref={openRef} visible={false}>
         <group rotation={[-1.32, 0, 0]} position={[0, -0.55, 0]}>
-          <OpenEmpanada tint={TINTS.suave} />
+          <OpenEmpanada tint={TINTS.suave} lite={mobile} />
         </group>
       </group>
 
@@ -273,9 +281,9 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
 
       {/* presentación de variedades */}
       <group ref={variantsRef} visible={false}>
-        <VariantEmp tint={TINTS.frita} position={[-2.78, 0.05, -0.3]} rotationY={0.3} scale={0.78} />
-        <VariantEmp tint={TINTS.suave} position={[2.78, 0.05, -0.3]} rotationY={-0.3} scale={0.78} />
-        <VariantEmp tint={TINTS.horno} position={[0, 0.35, -1.95]} rotationY={0.12} scale={0.72} />
+        <VariantEmp tint={TINTS.frita} position={[-2.78, 0.05, -0.3]} rotationY={0.3} scale={0.78} lite={mobile} />
+        <VariantEmp tint={TINTS.suave} position={[2.78, 0.05, -0.3]} rotationY={-0.3} scale={0.78} lite={mobile} />
+        <VariantEmp tint={TINTS.horno} position={[0, 0.35, -1.95]} rotationY={0.12} scale={0.72} lite={mobile} />
       </group>
 
       {/* polvo dorado en el aire */}
@@ -306,10 +314,10 @@ export default function EmpanadaScene({
   return (
     <Canvas
       shadows
-      dpr={mobile ? [1, 1.5] : [1, 1.75]}
-      frameloop={active ? 'always' : 'never'}
+      dpr={mobile ? [1, 1.25] : [1, 1.75]}
+      frameloop={active ? (mobile || reduced ? 'demand' : 'always') : 'never'}
       camera={{ fov: 44, near: 0.1, far: 140, position: [5.4, 1.6, 7.6] }}
-      gl={{ antialias: true, powerPreference: 'high-performance', alpha: true }}
+      gl={{ antialias: !mobile, powerPreference: 'high-performance', alpha: true }}
       onCreated={() => onReady?.()}
       onError={() => onError?.()}
       aria-hidden="true"

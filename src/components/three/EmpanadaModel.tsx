@@ -108,7 +108,7 @@ function rimPoint(a: number, z: number) {
 }
 
 /** Repulgue trenzado: cordón continuo + cápsulas alternadas que simulan el pliegue a mano. */
-function Braid({ z, color, scale = 1 }: { z: number; color: string; scale?: number }) {
+function Braid({ z, color, scale = 1, lite = false }: { z: number; color: string; scale?: number; lite?: boolean }) {
   const cordGeo = useMemo(() => {
     const pts: THREE.Vector3[] = []
     for (let i = 0; i <= 24; i++) pts.push(rimPoint(Math.PI * 0.06 + (i / 24) * Math.PI * 0.88, z))
@@ -125,12 +125,12 @@ function Braid({ z, color, scale = 1 }: { z: number; color: string; scale?: numb
   }, [z])
   return (
     <group scale={scale}>
-      <mesh geometry={cordGeo} castShadow>
+      <mesh geometry={cordGeo} castShadow={!lite}>
         <meshStandardMaterial color={color} roughness={0.85} />
       </mesh>
       {knots.map((k, i) => (
         <group key={i} position={k.pos} rotation={[0, 0, k.rotZ]}>
-          <mesh rotation={[k.twist, 0, 0]} castShadow>
+          <mesh rotation={[k.twist, 0, 0]} castShadow={!lite}>
             <capsuleGeometry args={[0.068, 0.15, 4, 10]} />
             <meshStandardMaterial color={color} roughness={0.78} />
           </mesh>
@@ -142,15 +142,13 @@ function Braid({ z, color, scale = 1 }: { z: number; color: string; scale?: numb
 
 function Crust({ color }: { color: string }) {
   return (
-    <meshPhysicalMaterial
+    <meshStandardMaterial
       color={color}
       map={crustTexture()}
       bumpMap={crustTexture()}
       bumpScale={0.9}
       vertexColors
       roughness={0.62}
-      clearcoat={0.12}
-      clearcoatRoughness={0.65}
     />
   )
 }
@@ -158,7 +156,7 @@ function Crust({ color }: { color: string }) {
 type FillingChunk = { pos: [number, number, number]; rot: [number, number, number]; scale: number; color: string; kind: number }
 
 /** Relleno visible: montículo jugoso de carne con cebolla, morrón, huevo y aceituna (según ingredientes reales). */
-export function Filling({ seed = 11, flat = false }: { seed?: number; flat?: boolean }) {
+export function Filling({ seed = 11, flat = false, lite = false }: { seed?: number; flat?: boolean; lite?: boolean }) {
   const chunks = useMemo<FillingChunk[]>(() => {
     const rand = seeded(seed)
     const meat = ['#7d3620', '#8a4426', '#6e2b1c', '#96502e']
@@ -181,18 +179,18 @@ export function Filling({ seed = 11, flat = false }: { seed?: number; flat?: boo
     <group>
       <mesh position={[0, 0.62, 0.16]} scale={flat ? [1.28, 0.66, 0.24] : [1.3, 0.7, 0.34]} castShadow>
         <sphereGeometry args={[1, 20, 14]} />
-        <meshPhysicalMaterial color="#65291a" roughness={0.48} clearcoat={0.3} clearcoatRoughness={0.5} />
+        <meshStandardMaterial color="#65291a" roughness={0.48} />
       </mesh>
       {chunks.map((c, i) =>
         c.kind < 0.55 ? (
-          <mesh key={i} position={c.pos} rotation={c.rot} scale={c.scale} castShadow>
+          <mesh key={i} position={c.pos} rotation={c.rot} scale={c.scale} castShadow={!lite}>
             <dodecahedronGeometry args={[1, 0]} />
-            <meshPhysicalMaterial color={c.color} roughness={0.42} clearcoat={0.25} clearcoatRoughness={0.5} flatShading />
+            <meshStandardMaterial color={c.color} roughness={0.42} flatShading />
           </mesh>
         ) : (
-          <mesh key={i} position={c.pos} rotation={c.rot} scale={[c.scale * 1.25, c.scale * 0.8, c.scale]} castShadow>
+          <mesh key={i} position={c.pos} rotation={c.rot} scale={[c.scale * 1.25, c.scale * 0.8, c.scale]} castShadow={!lite}>
             <sphereGeometry args={[1, 10, 8]} />
-            <meshPhysicalMaterial color={c.color} roughness={0.38} clearcoat={0.3} clearcoatRoughness={0.45} />
+            <meshStandardMaterial color={c.color} roughness={0.38} />
           </mesh>
         ),
       )}
@@ -203,15 +201,15 @@ export function Filling({ seed = 11, flat = false }: { seed?: number; flat?: boo
 export type EmpanadaTint = { name: string; shell: string; braid: string }
 
 /** Empanada cerrada lista para bandeja: dorada al horno o más oscura frita. */
-export function EmpanadaClosed({ tint, seed = 5 }: { tint: EmpanadaTint; seed?: number }) {
+export function EmpanadaClosed({ tint, seed = 5, lite = false }: { tint: EmpanadaTint; seed?: number; lite?: boolean }) {
   const geo = useMemo(() => empanadaShellGeometry(0.34, 0.2, seed), [seed])
   return (
     <group>
       <mesh geometry={geo} castShadow receiveShadow>
         <Crust color={tint.shell} />
       </mesh>
-      <Braid z={0.1} color={tint.braid} />
-      <Braid z={-0.05} color={tint.braid} scale={0.94} />
+      <Braid z={0.1} color={tint.braid} lite={lite} />
+      <Braid z={-0.05} color={tint.braid} scale={0.94} lite={lite} />
     </group>
   )
 }
@@ -225,11 +223,13 @@ export function EmpanadaPrep({
   fillingRef,
   braidWrapRef,
   tint,
+  lite = false,
 }: {
   flapRef: RefObject<THREE.Group | null>
   fillingRef: RefObject<THREE.Group | null>
   braidWrapRef: RefObject<THREE.Group | null>
   tint: EmpanadaTint
+  lite?: boolean
 }) {
   const baseGeo = useMemo(() => empanadaShellGeometry(0.1, 0.05, 3), [])
   const flapGeo = useMemo(() => empanadaShellGeometry(0.34, 0.2, 4), [])
@@ -241,7 +241,7 @@ export function EmpanadaPrep({
       </mesh>
       {/* relleno sobre la masa */}
       <group ref={fillingRef}>
-        <Filling seed={31} />
+        <Filling seed={31} lite={lite} />
       </group>
       {/* tapa que se dobla sobre el relleno */}
       <group ref={flapRef}>
@@ -249,8 +249,8 @@ export function EmpanadaPrep({
           <Crust color={tint.shell} />
         </mesh>
         <group ref={braidWrapRef} position={[0, 0, 0.06]}>
-          <Braid z={0.1} color={tint.braid} />
-          <Braid z={-0.05} color={tint.braid} scale={0.94} />
+          <Braid z={0.1} color={tint.braid} lite={lite} />
+          <Braid z={-0.05} color={tint.braid} scale={0.94} lite={lite} />
         </group>
       </group>
     </group>
@@ -258,7 +258,7 @@ export function EmpanadaPrep({
 }
 
 /** Media empanada abierta para mostrar el relleno en primer plano. */
-export function OpenEmpanada({ tint }: { tint: EmpanadaTint }) {
+export function OpenEmpanada({ tint, lite = false }: { tint: EmpanadaTint; lite?: boolean }) {
   const baseGeo = useMemo(() => empanadaShellGeometry(0.1, 0.05, 6), [])
   const flapGeo = useMemo(() => empanadaShellGeometry(0.32, 0.18, 8), [])
   return (
@@ -266,7 +266,7 @@ export function OpenEmpanada({ tint }: { tint: EmpanadaTint }) {
       <mesh geometry={baseGeo} position={[0, 0, -0.02]} castShadow receiveShadow>
         <Crust color="#eec27f" />
       </mesh>
-      <Filling seed={47} flat />
+      <Filling seed={47} flat lite={lite} />
       <group rotation={[-2.8, 0, 0]}>
         <mesh geometry={flapGeo} position={[0, 0, 0.05]} castShadow>
           <Crust color={tint.shell} />

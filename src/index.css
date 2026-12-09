@@ -263,7 +263,7 @@
 .journey-static-scenes article { border-top:1px solid rgba(231,185,107,.3); padding:1.4rem 0; }
 
 @media (max-width:767px) {
-  .journey { height:640vh; }
+  .journey { height:600vh; }
   .journey-scene { align-items:flex-end; padding:96px 0 84px; background:linear-gradient(0deg, rgba(14,9,6,.9) 0%, rgba(14,9,6,.45) 48%, rgba(14,9,6,0) 78%); }
   .scene-top-center { align-items:flex-start; background:linear-gradient(180deg, rgba(14,9,6,.78) 0%, rgba(14,9,6,0) 62%); }
   .scene-bottom-left { padding-bottom:96px; }
