@@ -45,7 +45,7 @@ export function Journey() {
 
   useEffect(() => {
     const node = stickyRef.current
-    if (!node || reduced) return
+    if (!node) return
     const io = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting), { threshold: 0.02 })
     io.observe(node)
     return () => io.disconnect()
@@ -112,7 +112,18 @@ export function Journey() {
   if (reduced) {
     return (
       <section id="inicio" className="journey-static" aria-labelledby="journey-static-title">
-        <Photo name="cardones-atardecer" mobile="cardones-atardecer-mobile" alt="Cardones y cerros del norte argentino bajo un cielo de atardecer" className="journey-static-photo" loading="eager" fetchPriority="high" />
+        {/* Empanada 3D estática (sin giro ni cámara animada) para movimiento reducido. */}
+        <div className="journey-static-canvas" ref={stickyRef}>
+          <Photo name="cardones-atardecer" mobile="cardones-atardecer-mobile" alt="Cardones y cerros del norte argentino bajo un cielo de atardecer" className="journey-fallback" loading="eager" fetchPriority="high" />
+          <div className={`journey-canvas-wrap${ready && !failed ? ' is-ready' : ''}`} aria-hidden="true">
+            {!failed && (
+              <Suspense fallback={null}>
+                <EmpanadaScene progressRef={progressRef} mobile={mobile} active={active} reduced onReady={() => setReady(true)} onError={() => setFailed(true)} />
+              </Suspense>
+            )}
+          </div>
+          <div className="journey-shade" aria-hidden="true" />
+        </div>
         <div className="wrap journey-static-copy">
           <Kicker>Inspiración salteña · Hechas a mano</Kicker>
           <h1 id="journey-static-title">El sabor del norte, <em>en cada mordisco.</em></h1>

@@ -64,7 +64,8 @@ function VariantEmp({ tint, position, rotationY, scale = 1 }: { tint: EmpanadaTi
   )
 }
 
-function SceneContent({ progressRef, mobile }: { progressRef: RefObject<number>; mobile: boolean }) {
+function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: RefObject<number>; mobile: boolean; reduced?: boolean }) {
+  const motionF = reduced ? 0 : 1
   const mainRef = useRef<THREE.Group>(null)
   const spinRef = useRef<THREE.Group>(null)
   const tiltRef = useRef<THREE.Group>(null)
@@ -125,8 +126,13 @@ function SceneContent({ progressRef, mobile }: { progressRef: RefObject<number>;
 
     s.mobileF = THREE.MathUtils.damp(s.mobileF, mobile ? 1 : 0, 5, d)
     tmpEmp.x *= 1 - 0.85 * s.mobileF
-    tmpEmp.y += 1.12 * s.mobileF
+    tmpEmp.y += 1.12 * s.mobileF * (reduced ? 0.5 : 1)
     dist *= 1 + 0.55 * s.mobileF
+    if (reduced) {
+      // Banner fijo: cámara más cerca y centrada que en el recorrido a pantalla completa.
+      dist = mobile ? 6.4 : 5.6
+      tmpLook.set(mobile ? -0.55 : -1.1, -0.05, 0)
+    }
 
     const openT = win(p, 0.255, 0.325, 0.405, 0.47)
     const ingT = win(p, 0.425, 0.5, 0.575, 0.64)
@@ -151,13 +157,13 @@ function SceneContent({ progressRef, mobile }: { progressRef: RefObject<number>;
       const target = az + turns * Math.PI * 2
       s.angle = THREE.MathUtils.damp(s.angle, target, 4, d)
     } else {
-      s.angle += d * 0.18 * (1 - closeup * 0.45)
+      s.angle += d * 0.18 * (1 - closeup * 0.45) * motionF
     }
 
     if (mainRef.current) {
       mainRef.current.position.set(
         s.emp.x,
-        s.emp.y + Math.sin(t * 1.05) * 0.05 + s.prep * 0.62,
+        s.emp.y + Math.sin(t * 1.05) * 0.05 * motionF + s.prep * 0.62,
         s.emp.z,
       )
     }
@@ -199,8 +205,8 @@ function SceneContent({ progressRef, mobile }: { progressRef: RefObject<number>;
       ovenLightRef.current.intensity = glow * 14
     }
     if (particlesRef.current) {
-      particlesRef.current.rotation.y += d * 0.012
-      particlesRef.current.position.y = Math.sin(t * 0.24) * 0.18
+      particlesRef.current.rotation.y += d * 0.012 * motionF
+      particlesRef.current.position.y = Math.sin(t * 0.24) * 0.18 * motionF
     }
 
     // Cámara cinematográfica + parallax leve con el puntero.
@@ -209,8 +215,8 @@ function SceneContent({ progressRef, mobile }: { progressRef: RefObject<number>;
     s.look.x = THREE.MathUtils.damp(s.look.x, tmpLook.x, 5, d)
     s.look.y = THREE.MathUtils.damp(s.look.y, tmpLook.y, 5, d)
     s.look.z = THREE.MathUtils.damp(s.look.z, tmpLook.z, 5, d)
-    const px = three.pointer.x * 0.35
-    const py = three.pointer.y * 0.18
+    const px = three.pointer.x * 0.35 * motionF
+    const py = three.pointer.y * 0.18 * motionF
     tmpCam.set(
       s.look.x + dist * Math.cos(el) * Math.sin(az) + px,
       s.look.y + dist * Math.sin(el) + py,
@@ -286,12 +292,14 @@ export default function EmpanadaScene({
   progressRef,
   mobile,
   active,
+  reduced = false,
   onReady,
   onError,
 }: {
   progressRef: RefObject<number>
   mobile: boolean
   active: boolean
+  reduced?: boolean
   onReady?: () => void
   onError?: () => void
 }) {
@@ -307,7 +315,7 @@ export default function EmpanadaScene({
       aria-hidden="true"
     >
       <Suspense fallback={null}>
-        <SceneContent progressRef={progressRef} mobile={mobile} />
+        <SceneContent progressRef={progressRef} mobile={mobile} reduced={reduced} />
       </Suspense>
     </Canvas>
   )
