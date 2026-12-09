@@ -1,0 +1,11 @@
+{
+  "title": "La Casa de la Empanada — Empanadas artesanales argentinas",
+  "description": "Empanadas artesanales de carne y pollo, fritas o al horno. Elegí tus favoritas y armá tu pedido.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
