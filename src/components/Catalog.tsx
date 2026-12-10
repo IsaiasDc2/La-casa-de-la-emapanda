@@ -43,7 +43,7 @@ export function Catalog() {
   const quantity = selected.reduce((sum, product) => sum + order[product.id], 0)
   const total = selected.reduce((sum, product) => sum + product.price * order[product.id], 0)
   const update = (id: number, delta: number) => setOrder(old => ({ ...old, [id]: Math.max(0, (old[id] ?? 0) + delta) }))
-  const message = `Hola, quisiera realizar un pedido de empanadas:\n${selected.map(product => `• ${order[product.id]} × ${product.name}`).join('\n')}\n¿Me confirman disponibilidad y precio?`
+  const message = `Hola, quiero hacer un pedido de empanadas:\n${selected.map(product => `• ${order[product.id]} × ${product.name}`).join('\n')}\n¿Me confirmás disponibilidad y precio?`
 
   useEffect(() => {
     if (open && !dialog.current?.open) dialog.current?.showModal()
@@ -93,17 +93,14 @@ export function Catalog() {
                         <button className="icon-button qty-mini" type="button" aria-label={`Quitar una de ${product.name}`} onClick={() => update(product.id, -1)}>
                           <Minus size={14} />
                         </button>
-                        <span className="qty-count" aria-live="polite">{order[product.id]}</span>
+                        <span className="qty-count" role="status">{order[product.id]} de {product.name}</span>
                       </>
                     )}
                     <button
                       className="text-link"
                       type="button"
-                      onClick={() => {
-                        update(product.id, 1)
-                        setOpen(true)
-                      }}
-                      aria-label={`Pedir ${product.name}`}
+                      onClick={() => update(product.id, 1)}
+                      aria-label={`Agregar ${product.name} al pedido`}
                     >
                       Pedir<ArrowUpRight size={16} />
                     </button>
@@ -128,7 +125,7 @@ export function Catalog() {
                       <div className="quantity">
                         <button className="icon-button" aria-label={`Quitar una de ${product.name}`} onClick={() => update(product.id, -1)}><Minus size={16} /></button>
                         <span aria-live="polite">{order[product.id]}</span>
-                        <button className="icon-button" aria-label={`Añadir una de ${product.name}`} onClick={() => update(product.id, 1)}><Plus size={16} /></button>
+                        <button className="icon-button" aria-label={`Agregar una de ${product.name}`} onClick={() => update(product.id, 1)}><Plus size={16} /></button>
                       </div>
                     </li>
                   ))}
@@ -143,7 +140,7 @@ export function Catalog() {
                 <WhatsApp className="button button-primary" message={message}>Continuar en WhatsApp</WhatsApp>
               </>
             ) : (
-              <p className="body-copy py-6">Todavía no elegiste ningún sabor.</p>
+              <p className="body-copy py-6">Todavía no elegiste ningún sabor. Elegí una empanada y tocá «Pedir» para sumarla.</p>
             )}
             <button className="text-link mt-3" onClick={() => setOpen(false)}>Seguir eligiendo</button>
           </div>

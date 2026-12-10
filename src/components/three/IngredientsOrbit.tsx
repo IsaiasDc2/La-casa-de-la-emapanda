@@ -1,7 +1,20 @@
 import { useMemo, type ReactNode } from 'react'
 import * as THREE from 'three'
-import { Float } from '@react-three/drei'
+import { useFrame } from '@react-three/fiber'
+import { useRef } from 'react'
 import { crustTexture } from './textures'
+
+function Float({ children, speed = 1 }: { children: ReactNode; speed?: number }) {
+  const ref = useRef<THREE.Group>(null)
+  useFrame(state => {
+    const g = ref.current
+    if (!g) return
+    const t = state.clock.elapsedTime
+    g.position.y = Math.sin(t * speed) * 0.08
+    g.rotation.y = Math.sin(t * speed * 0.6) * 0.1
+  })
+  return <group ref={ref}>{children}</group>
+}
 
 function Meat() {
   return (
@@ -184,7 +197,7 @@ export function IngredientsOrbit({ groupRef }: { groupRef: React.RefObject<THREE
         const angle = (i / ITEMS.length) * Math.PI * 2
         return (
           <group key={item.label} position={placements[i].pos}>
-            <Float speed={1.6 + i * 0.17} rotationIntensity={0.35} floatIntensity={0.55}>
+            <Float speed={1.6 + i * 0.17}>
               <group rotation={[0, -angle + Math.PI / 2, 0]} scale={0.88}>
                 {item.node}
               </group>

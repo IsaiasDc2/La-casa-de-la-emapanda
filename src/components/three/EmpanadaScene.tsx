@@ -1,10 +1,10 @@
 import { Suspense, useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react'
 import * as THREE from 'three'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Float } from '@react-three/drei'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { EmpanadaClosed, EmpanadaPrep, OpenEmpanada, TINTS, type EmpanadaTint } from './EmpanadaModel'
 import { Landscape } from './Landscape'
+import { Clouds } from './Clouds'
 import { IngredientsOrbit } from './IngredientsOrbit'
 import { glowTexture } from './textures'
 
@@ -53,6 +53,18 @@ function sampleNum(p: number, stops: number[]) {
   return lerp(stops[i], stops[i + 1], t)
 }
 
+function Float({ children, speed = 1 }: { children: ReactNode; speed?: number }) {
+  const ref = useRef<THREE.Group>(null)
+  useFrame(state => {
+    const g = ref.current
+    if (!g) return
+    const t = state.clock.elapsedTime
+    g.position.y = Math.sin(t * speed) * 0.08
+    g.rotation.y = Math.sin(t * speed * 0.6) * 0.1
+  })
+  return <group ref={ref}>{children}</group>
+}
+
 /** Iluminación de entorno suave (reflejos realistas en masa y relleno) sin assets externos. */
 function EnvironmentLights() {
   const gl = useThree(s => s.gl)
@@ -74,7 +86,7 @@ function EnvironmentLights() {
 function VariantEmp({ tint, position, rotationY, scale = 1, lite = false }: { tint: EmpanadaTint; position: [number, number, number]; rotationY: number; scale?: number; lite?: boolean }) {
   return (
     <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
-      <Float speed={1.3} rotationIntensity={0.12} floatIntensity={0.3}>
+      <Float speed={1.3}>
         <group rotation={[-0.62, 0, 0.05]} position={[0, -0.5, 0]}>
           <EmpanadaClosed tint={tint} lite={lite} />
         </group>
@@ -279,6 +291,7 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
       <pointLight ref={ovenLightRef} color="#ff7a26" distance={9} decay={1.4} />
 
       <Landscape />
+      {!reduced && <Clouds mobile={mobile} />}
 
       {/* protagonista */}
       <group ref={mainRef}>

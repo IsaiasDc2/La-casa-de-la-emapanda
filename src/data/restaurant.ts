@@ -7,9 +7,9 @@ export const restaurant = {
   currency: 'ARS',
   referencePrices: true,
   location: {
-    address: 'Animaná, Salta (23J3+82)',
+    address: 'Animaná, Salta',
     hours: 'Viernes a domingo · 11:00 a 13:00',
-    phone: '3875038946',
+    phone: '+54 387 503 8946',
     instagram: '',
     mapQuery: '23J3+82 Animana, Salta',
   } satisfies Location,
@@ -57,5 +57,5 @@ export const stages = [
 
 const formatter = new Intl.NumberFormat('es-AR', { style: 'currency', currency: restaurant.currency, maximumFractionDigits: 0 })
 export const money = (amount: number) => formatter.format(amount)
-export const whatsappUrl = (message = 'Hola, quisiera consultar por las empanadas y realizar un pedido.') =>
+export const whatsappUrl = (message = 'Hola, quiero consultar por las empanadas y hacer un pedido.') =>
   `https://wa.me/${restaurant.whatsapp}?text=${encodeURIComponent(message)}`

@@ -16,7 +16,7 @@ export default function App() {
     <div ref={scope}>
       <a className="skip" href="#contenido">Ir al contenido</a>
       <Navigation />
-      <main id="contenido">
+      <main id="contenido" tabIndex={-1}>
         <ErrorBoundary>
         <Journey />
         <div className="valley-band">
@@ -39,7 +39,7 @@ export default function App() {
             <div className="valley-copy" data-reveal>
               <Kicker>Entre cerros y viñas</Kicker>
               <h2 id="valley-title">Las mejores historias <em>se comparten.</em></h2>
-              <p className="body-copy max-w-md">Los cerros rojizos y los viñedos entre Cafayate y Animaná inspiran esta mesa. Una docena al medio, una charla sin apuro y lugar para uno más.</p>
+              <p className="body-copy max-w-md">Los cerros rojizos y los viñedos entre Cafayate y Animaná inspiran esta mesa. Unas empanadas al medio, una charla sin apuro y lugar para uno más.</p>
             </div>
             <figure className="valley-table" data-reveal>
               <Photo name="mesa-entre-vinas" alt="Empanadas y una copa de vino en una mesa frente a las vides" />

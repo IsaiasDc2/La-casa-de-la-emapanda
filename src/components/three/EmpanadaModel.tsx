@@ -268,8 +268,9 @@ export function Filling({ seed = 11, lite = false }: { seed?: number; flat?: boo
   )
 }
 
-/** Vapor suave que sube del relleno (sprites que nacen, suben y se disipan). */
-export function Steam({ count = 7, opacity = 1 }: { count?: number; opacity?: number }) {
+/** Vapor suave que sube del relleno (sprites que nacen, suben y se disipan). Se apaga con movimiento reducido. */
+export function Steam({ count = 7, opacity = 1, motion = true }: { count?: number; opacity?: number; motion?: boolean }) {
+  if (!motion) return null
   const refs = useRef<(THREE.Sprite | null)[]>([])
   useFrame(state => {
     const t = state.clock.elapsedTime
@@ -344,7 +345,7 @@ export function EmpanadaPrep({
       <group ref={fillingRef}>
         <Filling seed={31} lite={lite} />
       </group>
-      <Steam count={5} opacity={0.55} />
+      <Steam count={5} opacity={0.55} motion={!lite} />
       {/* tapa que se dobla sobre el relleno */}
       <group ref={flapRef}>
         <mesh geometry={flapGeo} position={[0, 0, 0.06]} castShadow receiveShadow>
@@ -370,7 +371,7 @@ export function OpenEmpanada({ tint, lite = false }: { tint: EmpanadaTint; lite?
       <group position={[0, 0, -0.08]}>
         <Filling seed={47} lite={lite} />
       </group>
-      <Steam />
+      <Steam motion={!lite} />
       <group rotation={[-2.8, 0, 0]}>
         <mesh geometry={flapGeo} position={[0, 0, 0.05]} castShadow>
           <Crust color={tint.shell} />

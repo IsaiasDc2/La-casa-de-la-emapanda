@@ -6,7 +6,7 @@ import { ingredients, products, restaurant, stages } from '../data/restaurant'
 import { Kicker, Photo } from './ui'
 import { JourneyLine } from './LineArt'
 
-const EmpanadaScene = lazy(() => import('./three/EmpanadaScene'))
+
 
 const SCENE_NAMES = ['La protagonista', 'El viaje', 'Primer plano', 'Ingredientes', 'Preparación', 'Las variedades']
 
@@ -19,6 +19,8 @@ function sceneIndex(p: number) {
   return 5
 }
 
+const EmpanadaScene = lazy(() => import('./three/EmpanadaScene'))
+
 /** Recorrido 3D continuo: la cámara y los objetos se animan con el scroll (GSAP + Three.js). */
 export function Journey() {
   const sectionRef = useRef<HTMLElement>(null)
@@ -27,6 +29,7 @@ export function Journey() {
   const labelRef = useRef<HTMLSpanElement>(null)
   const railRef = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
+  const [sceneMounted, setSceneMounted] = useState(false)
   const [failed, setFailed] = useState(false)
   const [active, setActive] = useState(true)
   const [mobile, setMobile] = useState(false)
@@ -34,6 +37,19 @@ export function Journey() {
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     [],
   )
+
+  useEffect(() => {
+    const w = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number
+      cancelIdleCallback?: (id: number) => void
+    }
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(() => setSceneMounted(true), { timeout: 1800 })
+      return () => w.cancelIdleCallback?.(id)
+    }
+    const id = window.setTimeout(() => setSceneMounted(true), 600)
+    return () => window.clearTimeout(id)
+  }, [])
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 900px)')
@@ -117,7 +133,7 @@ export function Journey() {
         <div className="journey-static-canvas" ref={stickyRef}>
           <Photo name="cardones-atardecer" mobile="cardones-atardecer-mobile" alt="Cardones y cerros del norte argentino bajo un cielo de atardecer" className="journey-fallback" loading="eager" fetchPriority="high" />
           <div className={`journey-canvas-wrap${ready && !failed ? ' is-ready' : ''}`} aria-hidden="true">
-            {!failed && (
+            {sceneMounted && !failed && (
               <Suspense fallback={null}>
                 <EmpanadaScene progressRef={progressRef} mobile={mobile} active={active} reduced onReady={() => setReady(true)} onError={() => setFailed(true)} />
               </Suspense>
@@ -130,8 +146,8 @@ export function Journey() {
           <h1 id="journey-static-title">El sabor del norte, <em>en cada mordisco.</em></h1>
           <p className="body-copy">Empanadas artesanales, elaboradas con tradición, ingredientes seleccionados y mucho sabor. Carne y pollo, fritas o al horno.</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <a href="#sabores" className="button button-primary"><ShoppingBag size={18} />Hacer mi pedido</a>
-            <a className="button button-outline" href="#sabores">Descubrir sabores</a>
+            <a href="#sabores" className="button button-primary"><ShoppingBag size={18} />Descubrir sabores</a>
+            <a className="button button-outline" href="#historia">Conocé nuestra historia</a>
           </div>
           <div className="journey-static-scenes">
             {SCENE_NAMES.slice(1).map((name, i) => (
@@ -158,7 +174,7 @@ export function Journey() {
         <Photo name="cardones-atardecer" mobile="cardones-atardecer-mobile" alt="Cardones y cerros del norte argentino bajo un cielo de atardecer" className="journey-fallback" loading="eager" fetchPriority="high" />
         <div className="journey-shade" aria-hidden="true" />
         <div className={`journey-canvas-wrap${ready && !failed ? ' is-ready' : ''}`} aria-hidden="true">
-          {!failed && (
+          {sceneMounted && !failed && (
             <Suspense fallback={null}>
               <EmpanadaScene
                 progressRef={progressRef}
@@ -181,8 +197,8 @@ export function Journey() {
               <h1 data-hero>El sabor del norte,<br /><em>en cada mordisco.</em></h1>
               <p data-hero className="hero-description">Empanadas artesanales, elaboradas con tradición, ingredientes seleccionados y mucho sabor. Carne y pollo, fritas o al horno.</p>
               <div data-hero className="flex flex-wrap gap-3">
-                <a href="#sabores" className="button button-primary"><ShoppingBag size={18} />Hacer mi pedido<ArrowUpRight size={16} /></a>
-                <a className="button button-outline" href="#sabores">Descubrir sabores</a>
+                <a href="#sabores" className="button button-primary"><ShoppingBag size={18} />Descubrir sabores<ArrowUpRight size={16} /></a>
+                <a className="button button-outline" href="#historia">Conocé nuestra historia</a>
               </div>
             </div>
           </div>
@@ -246,7 +262,7 @@ export function Journey() {
           <div className="wrap journey-scene-inner">
             <div className="scene-copy scene-copy-sm">
               <Kicker>Preparación artesanal</Kicker>
-              <h2>Del disco <em>a la mordida.</em></h2>
+              <h2>De la preparación <em>a la mordida.</em></h2>
               <ol className="prep-steps">
                 {stages.map((stage, i) => (
                   <li key={stage.name}><span>0{i + 1}</span>{stage.name}</li>
@@ -262,8 +278,8 @@ export function Journey() {
           <div className="wrap journey-scene-inner">
             <div className="scene-copy scene-copy-center">
               <Kicker>{`Las ${products.length} variedades`}</Kicker>
-              <h2>Carne o pollo. <em>Fritas o al horno.</em></h2>
-              <p className="body-copy">Elegí tu favorita y armá tu pedido: podés combinar todas en una sola docena.</p>
+              <h2>Cuatro formas <em>de antojarse.</em></h2>
+              <p className="body-copy">Elegí tu favorita y armá tu pedido: podés combinar todas en un solo pedido.</p>
               <div className="mt-5 flex flex-wrap justify-center gap-3 scene-cta">
                 <a href="#sabores" className="button button-primary"><ShoppingBag size={18} />Hacer mi pedido<ArrowUpRight size={16} /></a>
               </div>
@@ -275,7 +291,7 @@ export function Journey() {
           {SCENE_NAMES.map((name, i) => <span key={name} data-dot className={i === 0 ? 'is-active' : ''} />)}
         </div>
         <span className="journey-label" aria-hidden="true"><span ref={labelRef}>01 / 06 — {SCENE_NAMES[0]}</span></span>
-        <span className="sr-only">{restaurant.name}: recorré el paisaje y las empanadas en 3D con el scroll. {SCENE_NAMES.join(', ')}.</span>
+        <span className="sr-only">{restaurant.name}: con el scroll recorrés el paisaje del norte, el primer plano de la empanada con su relleno, los ingredientes, la preparación artesanal y las variedades. {SCENE_NAMES.join(', ')}.</span>
       </div>
     </section>
   )

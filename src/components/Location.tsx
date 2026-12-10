@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Camera, Clock3, MapPin, Menu, Phone, ShoppingBag, X } from 'lucide-react'
 import { mapsUrl, nav, restaurant } from '../data/restaurant'
 import { Brand, Kicker, WhatsApp } from './ui'
@@ -7,21 +7,33 @@ import { DrawLine } from './LineArt'
 export function Navigation() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const toggleRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 48)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        toggleRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
   return <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
     <div className="wrap header-inner">
       <Brand />
       <nav className="desktop-nav" aria-label="Navegación principal">{nav.map(([label, href], index) => <a key={href} className={index === 0 ? 'nav-home' : ''} href={href}>{label}</a>)}</nav>
       <div className="flex items-center gap-2">
         <a className="button header-order" href="#sabores" aria-label="Hacer mi pedido" onClick={() => setOpen(false)}><ShoppingBag size={16} /><span className="hidden sm:inline">Hacer mi pedido</span><span className="sm:hidden">Pedido</span></a>
-        <button className="icon-button mobile-toggle" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(!open)}>{open ? <X size={23} /> : <Menu size={23} />}</button>
+        <button ref={toggleRef} className="icon-button mobile-toggle" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(!open)}>{open ? <X size={23} /> : <Menu size={23} />}</button>
       </div>
-      <nav id="mobile-nav" hidden={!open} className="mobile-nav" aria-label="Navegación móvil" onKeyDown={event => { if (event.key === 'Escape') { setOpen(false); document.querySelector<HTMLButtonElement>('.mobile-toggle')?.focus() } }}>
+      <nav id="mobile-nav" hidden={!open} className="mobile-nav" aria-label="Navegación móvil">
         {nav.map(([label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}>{label}<ArrowUpRight size={16} /></a>)}
       </nav>
     </div>
@@ -64,7 +76,7 @@ export function Footer() {
       <div className="footer-links">
         <a href="#contacto">{location.address || city}</a>
         <a href="#contacto">{location.hours || 'Horarios a confirmar'}</a>
-        <WhatsApp className="footer-social">WhatsApp</WhatsApp>
+        <WhatsApp className="footer-social">Consultar por WhatsApp</WhatsApp>
         {location.instagram && <a href={location.instagram} target="_blank" rel="noopener noreferrer">Instagram <ArrowUpRight size={15} /></a>}
       </div>
     </div>

@@ -63,10 +63,10 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
     if (!this.state.failed) return this.props.children
     return (
       <div className="error-fallback" role="alert">
-        <h2>¡Ups! Algo no salió como esperábamos.</h2>
+        <h1>¡Uy, algo no salió como esperábamos!</h1>
         <p>Pero las empanadas siguen calientes. Recargá la página para intentarlo de nuevo.</p>
         <button className="button button-primary" type="button" onClick={() => window.location.reload()}>
-          Recargar
+          Recargar la página
         </button>
       </div>
     )
@@ -74,5 +74,5 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
 }
 
 export function WhatsApp({ children = 'Consultar por WhatsApp', message, className = 'button button-outline' }: { children?: ReactNode; message?: string; className?: string }) {
-  return <a href={whatsappUrl(message)} target="_blank" rel="noopener noreferrer" className={className}><MessageCircle size={18} aria-hidden="true" />{children}<ArrowUpRight size={15} aria-hidden="true" /></a>
+  return <a href={whatsappUrl(message)} target="_blank" rel="noopener noreferrer" className={className} aria-label={typeof children === 'string' ? `${children} (se abre en WhatsApp)` : undefined}><MessageCircle size={18} aria-hidden="true" />{children}<ArrowUpRight size={15} aria-hidden="true" /></a>
 }

@@ -89,7 +89,7 @@ export function Story() {
       <div className="scenic-shade" />
       <div className="wrap relative z-10" data-reveal>
         <Kicker>05 / El momento del horno</Kicker><h2>El secreto está <em className="block">en el punto justo.</em></h2>
-        <p className="body-copy max-w-sm">Cuando la masa se dora y el repulgue cruje, salen del horno. Lo difícil es esperar el primer bocado.</p>
+        <p className="body-copy max-w-sm">Cuando la masa se dora y el repulgue cruje, salen del horno o de la fritura. Lo difícil es esperar el primer bocado.</p>
       </div>
     </section>
   </>
