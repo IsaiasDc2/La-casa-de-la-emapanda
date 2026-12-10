@@ -2,18 +2,20 @@ type Location = { address: string; hours: string; phone: string; instagram: stri
 
 export const restaurant = {
   name: 'La Casa de la Empanada',
-  city: 'Buenos Aires, Argentina',
-  whatsapp: '', // Número comercial internacional, solo dígitos.
+  city: 'Animaná, Salta, Argentina',
+  whatsapp: '543875038946', // WhatsApp comercial para pedidos (AR + Salta 387 + 5038946).
   currency: 'ARS',
   referencePrices: true,
   location: {
-    address: '',
-    hours: '',
-    phone: '',
+    address: 'Animaná, Salta (23J3+82)',
+    hours: 'Viernes a domingo · 11:00 a 13:00',
+    phone: '3875038946',
     instagram: '',
-    mapQuery: 'Buenos Aires, Argentina',
+    mapQuery: '23J3+82 Animana, Salta',
   } satisfies Location,
 }
+
+export const mapsUrl = 'https://maps.app.goo.gl/HPNf55cfVkXDsLVw7?g_st=aw'
 
 export const nav = [
   ['Inicio', '#inicio'], ['Nuestra historia', '#historia'], ['Sabores', '#sabores'], ['Contacto', '#contacto'],

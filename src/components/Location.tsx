@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, Camera, Clock3, MapPin, Menu, Phone, ShoppingBag, X } from 'lucide-react'
-import { nav, restaurant } from '../data/restaurant'
+import { mapsUrl, nav, restaurant } from '../data/restaurant'
 import { Brand, Kicker, WhatsApp } from './ui'
 import { DrawLine } from './LineArt'
 
@@ -29,8 +29,8 @@ export function Navigation() {
 }
 
 const { location, city } = restaurant
-const maps = encodeURIComponent(location.address ? `${location.address}, ${city}` : location.mapQuery)
-const mapLink = location.address ? `https://www.google.com/maps/dir/?api=1&destination=${maps}` : `https://www.google.com/maps/search/?api=1&query=${maps}`
+const maps = encodeURIComponent(location.mapQuery)
+const mapLink = mapsUrl
 
 export function Contact() {
   return <section id="contacto" className="paper section-space">
@@ -41,15 +41,15 @@ export function Contact() {
         <dl className="contact-list">
           <div><MapPin size={20} /><div><dt>Ubicación</dt><dd>{location.address || 'Dirección a confirmar'} · {city}</dd></div></div>
           <div><Clock3 size={20} /><div><dt>Horarios de atención</dt><dd>{location.hours || 'A confirmar'}</dd></div></div>
-          <div><Phone size={20} /><div><dt>Teléfono</dt><dd>{location.phone ? <a href={`tel:${location.phone}`}>{location.phone}</a> : 'A confirmar'}</dd></div></div>
-          <div><Camera size={20} /><div><dt>Instagram</dt><dd>{location.instagram ? <a href={location.instagram} target="_blank" rel="noopener noreferrer">Ver perfil</a> : 'Perfil a confirmar'}</dd></div></div>
+          <div><Phone size={20} /><div><dt>Teléfono · WhatsApp</dt><dd>{location.phone ? <a href={`tel:+54${location.phone}`}>{location.phone}</a> : 'A confirmar'}</dd></div></div>
+          {location.instagram && <div><Camera size={20} /><div><dt>Instagram</dt><dd><a href={location.instagram} target="_blank" rel="noopener noreferrer">Ver perfil</a></dd></div></div>}
         </dl>
         <WhatsApp className="button button-primary">Consultar por WhatsApp</WhatsApp>
         {!restaurant.whatsapp && <p className="body-copy mt-3">WhatsApp comercial a confirmar.</p>}
       </div>
       <figure className="map">
-        <iframe title={location.address ? `Ubicación: ${restaurant.name}` : `Mapa orientativo de ${city}`} src={`https://maps.google.com/maps?q=${maps}&z=${location.address ? 16 : 12}&output=embed`} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
-        <figcaption><a className="text-link" href={mapLink} target="_blank" rel="noopener noreferrer">{location.address ? 'Cómo llegar' : 'Explorar la zona en Google Maps'} <ArrowUpRight size={17} /></a></figcaption>
+        <iframe title={`Ubicación: ${restaurant.name}, ${city}`} src={`https://maps.google.com/maps?q=${maps}&z=16&output=embed`} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
+        <figcaption><a className="text-link" href={mapLink} target="_blank" rel="noopener noreferrer">Cómo llegar <ArrowUpRight size={17} /></a></figcaption>
       </figure>
     </div>
   </section>
