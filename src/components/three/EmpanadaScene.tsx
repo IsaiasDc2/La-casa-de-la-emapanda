@@ -176,6 +176,8 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
     tmpEmp.x *= 1 - 0.92 * s.mobileF
     tmpEmp.y += 1.7 * s.mobileF * (reduced ? 0.5 : 1)
     dist *= 1 + 0.5 * s.mobileF
+    // Retrato aleja las escenas con panel inferior para que nada quede tapado.
+    if (s.mobileF > 0.01) dist *= 1 + 0.45 * s.mobileF * s.prep + 0.3 * s.mobileF * s.variants
     if (reduced) {
       // Banner fijo: cámara más cerca y centrada que en el recorrido a pantalla completa.
       dist = mobile ? 6.4 : 5.6
@@ -200,10 +202,12 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
     s.prep = THREE.MathUtils.damp(s.prep, prepWin, 9, d)
     s.variants = THREE.MathUtils.damp(s.variants, variantsTarget, 11, d)
 
-    // Rotación de la protagonista: gira suave y encarándose a la cámara en la preparación.
-    if (s.prep > 0.03 || s.variants > 0.03) {
-      const turns = Math.round((s.angle - az) / (Math.PI * 2))
-      const target = az + turns * Math.PI * 2
+    // La cara de la empanada mira hacia +Z; con el tilt actual encara a cámara en az ≈ 0.
+    // Gira suave en hero/viaje, se aquieta de frente en primer plano, preparación y presentación.
+    const faceTarget = 0
+    if (s.prep > 0.03 || s.variants > 0.03 || closeup > 0.5) {
+      const turns = Math.round((s.angle - faceTarget) / (Math.PI * 2))
+      const target = faceTarget + turns * Math.PI * 2
       s.angle = THREE.MathUtils.damp(s.angle, target, 4, d)
     } else {
       s.angle += d * 0.18 * (1 - closeup * 0.45) * motionF
@@ -261,7 +265,7 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
     // Cámara cinematográfica: sigue el scroll 1:1 (sin parallax de puntero que compite con el gesto).
     if (!reduced) tmpLook.x *= 1 - 0.75 * s.mobileF
     tmpLook.add(s.emp)
-    tmpLook.y += (reduced ? 0.25 : -1.4) * s.mobileF
+    tmpLook.y += (reduced ? 0.25 : -1.4) * s.mobileF + 0.85 * s.mobileF * s.prep + 0.75 * s.mobileF * s.variants
     s.look.x = THREE.MathUtils.damp(s.look.x, tmpLook.x, 18, d)
     s.look.y = THREE.MathUtils.damp(s.look.y, tmpLook.y, 18, d)
     s.look.z = THREE.MathUtils.damp(s.look.z, tmpLook.z, 18, d)
