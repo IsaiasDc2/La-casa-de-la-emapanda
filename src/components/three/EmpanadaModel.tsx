@@ -1,7 +1,7 @@
 import { useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
-import { crustTexture, glowTexture } from './textures'
+import { crustBump, crustRoughness, crustTexture, glowTexture } from './textures'
 
 export const R = 1.5
 const SX = 1.08 // la empanada es apenas más ancha que alta
@@ -134,13 +134,13 @@ function Braid({ z, color, scale = 1, lite = false, radial = 0.995 }: { z: numbe
   return (
     <group scale={scale}>
       <mesh geometry={cordGeo} castShadow={!lite}>
-        <meshStandardMaterial color={dark} roughness={0.85} map={crustTexture()} bumpMap={crustTexture()} bumpScale={0.5} />
+        <meshStandardMaterial color={dark} roughness={0.85} map={crustTexture()} bumpMap={crustBump()} bumpScale={0.9} roughnessMap={crustRoughness()} />
       </mesh>
       {knots.map((k, i) => (
         <group key={i} position={k.pos} rotation={[0, 0, k.rotZ]}>
           <mesh rotation={[k.twist, 0, 0]} castShadow={!lite}>
             <capsuleGeometry args={[0.062, 0.16, 4, 10]} />
-            <meshStandardMaterial color={i % 2 === 0 ? light : color} roughness={0.78} map={crustTexture()} bumpMap={crustTexture()} bumpScale={0.4} />
+            <meshStandardMaterial color={i % 2 === 0 ? light : color} roughness={0.78} map={crustTexture()} bumpMap={crustBump()} bumpScale={0.8} roughnessMap={crustRoughness()} />
           </mesh>
         </group>
       ))}
@@ -153,11 +153,12 @@ function Crust({ color }: { color: string }) {
     <meshStandardMaterial
       color={color}
       map={crustTexture()}
-      bumpMap={crustTexture()}
-      bumpScale={0.7}
+      bumpMap={crustBump()}
+      bumpScale={1.0}
+      roughnessMap={crustRoughness()}
       vertexColors
-      roughness={0.58}
-      envMapIntensity={0.55}
+      roughness={0.9}
+      envMapIntensity={0.4}
     />
   )
 }
@@ -192,14 +193,14 @@ export function Filling({ seed = 11, lite = false }: { seed?: number; flat?: boo
     mesh.castShadow = !lite
     const dummy = new THREE.Object3D()
     const col = new THREE.Color()
-    const centers = [[-0.55, 0.45], [0.05, 0.6], [0.6, 0.42]] as const
+    const centers = [[-0.5, 0.48], [0.05, 0.62], [0.55, 0.45]] as const
     for (let i = 0; i < count; i++) {
       const cen = centers[Math.floor(rand() * centers.length)]
-      let x = cen[0] + (rand() - 0.5) * 0.95
-      let y = cen[1] + (rand() - 0.5) * 0.75
+      let x = cen[0] + (rand() - 0.5) * 0.85
+      let y = cen[1] + (rand() - 0.5) * 0.7
       const rad = Math.hypot(x / SX, y)
-      if (rad > R - 0.45) { const k = (R - 0.45) / rad; x *= k; y *= k }
-      y = Math.max(0.14, y)
+      if (rad > R - 0.52) { const k = (R - 0.52) / rad; x *= k; y *= k }
+      y = Math.max(0.18, y)
       const s = 0.05 + rand() * 0.06
       dummy.position.set(x, y, Math.max(0.14, 0.32 - Math.min(...centers.map(cn => Math.hypot(x - cn[0], y - cn[1]))) * 0.18) + rand() * 0.06)
       dummy.rotation.set(rand() * 3, rand() * 3, rand() * 3)
@@ -222,14 +223,14 @@ export function Filling({ seed = 11, lite = false }: { seed?: number; flat?: boo
     const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.42, envMapIntensity: 0.4 })
     const mesh = new THREE.InstancedMesh(geo, mat, count)
     const dummy = new THREE.Object3D()
-    const centers = [[-0.55, 0.45], [0.05, 0.6], [0.6, 0.42]] as const
+    const centers = [[-0.5, 0.48], [0.05, 0.62], [0.55, 0.45]] as const
     for (let i = 0; i < count; i++) {
       const cen = centers[Math.floor(rand() * centers.length)]
-      let x = cen[0] + (rand() - 0.5) * 0.9
-      let y = cen[1] + (rand() - 0.5) * 0.7
+      let x = cen[0] + (rand() - 0.5) * 0.8
+      let y = cen[1] + (rand() - 0.5) * 0.65
       const rad = Math.hypot(x / SX, y)
-      if (rad > R - 0.45) { const k = (R - 0.45) / rad; x *= k; y *= k }
-      y = Math.max(0.14, y)
+      if (rad > R - 0.52) { const k = (R - 0.52) / rad; x *= k; y *= k }
+      y = Math.max(0.18, y)
       const s = 0.06 + rand() * 0.07
       dummy.position.set(x, y, Math.max(0.18, 0.38 - Math.min(...centers.map(cn => Math.hypot(x - cn[0], y - cn[1]))) * 0.18) + rand() * 0.06)
       dummy.rotation.set(rand() * 3, rand() * 3, rand() * 3)
@@ -246,9 +247,9 @@ export function Filling({ seed = 11, lite = false }: { seed?: number; flat?: boo
   const mound = useMemo(
     () =>
       [
-        { pos: [-0.55, 0.45, 0.08] as const, scale: [0.8, 0.5, 0.2] as const, rot: 0.4 },
-        { pos: [0.05, 0.6, 0.1] as const, scale: [0.85, 0.52, 0.22] as const, rot: -0.3 },
-        { pos: [0.6, 0.42, 0.07] as const, scale: [0.7, 0.45, 0.18] as const, rot: 0.9 },
+        { pos: [-0.5, 0.48, 0.07] as const, scale: [0.72, 0.46, 0.18] as const, rot: 0.4 },
+        { pos: [0.05, 0.62, 0.09] as const, scale: [0.78, 0.5, 0.2] as const, rot: -0.3 },
+        { pos: [0.55, 0.45, 0.06] as const, scale: [0.64, 0.42, 0.16] as const, rot: 0.9 },
       ],
     [],
   )
@@ -258,7 +259,7 @@ export function Filling({ seed = 11, lite = false }: { seed?: number; flat?: boo
       {mound.map((m, i) => (
         <mesh key={i} position={[m.pos[0], m.pos[1], m.pos[2]]} rotation={[0, 0, m.rot]} scale={[m.scale[0], m.scale[1], m.scale[2]]} castShadow>
           <sphereGeometry args={[1, 18, 12]} />
-          <meshStandardMaterial color="#71402a" roughness={0.72} map={crustTexture()} bumpMap={crustTexture()} bumpScale={1.4} envMapIntensity={0.3} />
+          <meshStandardMaterial color="#71402a" roughness={0.72} map={crustTexture()} bumpMap={crustBump()} bumpScale={1.8} roughnessMap={crustRoughness()} envMapIntensity={0.3} />
         </mesh>
       ))}
       <primitive object={crumbles} />

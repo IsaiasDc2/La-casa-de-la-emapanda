@@ -9,8 +9,16 @@ function seeded(seed: number) {
 }
 
 let crustCache: THREE.CanvasTexture | null = null
+let bumpCache: THREE.CanvasTexture | null = null
+let roughCache: THREE.CanvasTexture | null = null
 let groundCache: THREE.CanvasTexture | null = null
 let glowCache: THREE.CanvasTexture | null = null
+
+function blisterField(S: number, rand: () => number, count: number) {
+  const arr: { x: number; y: number; r: number }[] = []
+  for (let i = 0; i < count; i++) arr.push({ x: rand() * S, y: rand() * S, r: 3 + rand() * 12 })
+  return arr
+}
 
 /**
  * Masa horneada en 1024: base dorada, manchas grandes de tostado, ampollitas con sombra propia,
@@ -108,6 +116,88 @@ export function crustTexture(): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace
   tex.anisotropy = 4
   crustCache = tex
+  return tex
+}
+
+/** Relieve de la masa: ampollas elevadas con sombra, granos y poros (mapa de alturas para el bump). */
+export function crustBump(): THREE.CanvasTexture {
+  if (bumpCache) return bumpCache
+  const S = 1024
+  const rand = seeded(7)
+  // Mismo orden de consumo que la textura de color para alinear las ampollas.
+  for (let i = 0; i < 80; i++) { rand(); rand() }
+  for (let i = 0; i < 170; i++) { rand(); rand() }
+  const blisters = blisterField(S, rand, 230)
+  const c = document.createElement('canvas')
+  c.width = c.height = S
+  const ctx = c.getContext('2d')!
+  ctx.fillStyle = '#808080'
+  ctx.fillRect(0, 0, S, S)
+  const wrapped = (fn: (x: number, y: number) => void) => {
+    for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) fn(dx, dy)
+  }
+  for (const b of blisters) {
+    wrapped((dx, dy) => {
+      const g = ctx.createRadialGradient(b.x + dx - b.r * 0.3, b.y + dy - b.r * 0.35, b.r * 0.1, b.x + dx, b.y + dy, b.r)
+      g.addColorStop(0, 'rgba(255,255,255,0.95)')
+      g.addColorStop(0.7, 'rgba(190,190,190,0.55)')
+      g.addColorStop(1, 'rgba(90,90,90,0)')
+      ctx.fillStyle = g
+      ctx.beginPath()
+      ctx.arc(b.x + dx, b.y + dy, b.r, 0, Math.PI * 2)
+      ctx.fill()
+    })
+  }
+  for (let i = 0; i < 1400; i++) {
+    const x = rand() * S, y = rand() * S, r = 0.8 + rand() * 2.4
+    ctx.fillStyle = rand() < 0.5 ? 'rgba(255,255,255,0.28)' : 'rgba(40,40,40,0.3)'
+    ctx.beginPath()
+    ctx.arc(x, y, r, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  const tex = new THREE.CanvasTexture(c)
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+  tex.anisotropy = 4
+  bumpCache = tex
+  return tex
+}
+
+/** Rugosidad variable: más lisa (brilla) en el centro dorado, más áspera en bordes tostados. */
+export function crustRoughness(): THREE.CanvasTexture {
+  if (roughCache) return roughCache
+  const S = 512
+  const rand = seeded(23)
+  const c = document.createElement('canvas')
+  c.width = c.height = S
+  const ctx = c.getContext('2d')!
+  ctx.fillStyle = '#9a9a9a'
+  ctx.fillRect(0, 0, S, S)
+  const wrapped = (fn: (x: number, y: number) => void) => {
+    for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) fn(dx, dy)
+  }
+  for (let i = 0; i < 120; i++) {
+    const x = rand() * S, y = rand() * S, r = 10 + rand() * 70
+    const dark = rand() < 0.55
+    wrapped((dx, dy) => {
+      const g = ctx.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r)
+      g.addColorStop(0, dark ? 'rgba(70,70,70,0.55)' : 'rgba(215,215,215,0.5)')
+      g.addColorStop(1, 'rgba(0,0,0,0)')
+      ctx.fillStyle = g
+      ctx.beginPath()
+      ctx.arc(x + dx, y + dy, r, 0, Math.PI * 2)
+      ctx.fill()
+    })
+  }
+  for (let i = 0; i < 900; i++) {
+    ctx.fillStyle = rand() < 0.5 ? 'rgba(235,235,235,0.3)' : 'rgba(80,80,80,0.3)'
+    ctx.beginPath()
+    ctx.arc(rand() * S, rand() * S, 0.6 + rand() * 1.8, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  const tex = new THREE.CanvasTexture(c)
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+  tex.anisotropy = 4
+  roughCache = tex
   return tex
 }
 
