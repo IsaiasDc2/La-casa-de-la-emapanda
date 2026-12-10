@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ImgHTMLAttributes, type ReactNode } from 'react'
+import { Component, useState, type CSSProperties, type ErrorInfo, type ImgHTMLAttributes, type ReactNode } from 'react'
 import { ArrowUpRight, MessageCircle } from 'lucide-react'
 import { restaurant, whatsappUrl } from '../data/restaurant'
 
@@ -48,6 +48,29 @@ export function Photo({ name, alt, className = '', mobile, ...props }: ImgHTMLAt
       </>}
     </picture>
   )
+}
+
+/** Si algo falla al renderizar, el sitio sigue funcionando con un mensaje en vez de pantalla en blanco. */
+export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    if (import.meta.env.DEV) console.error('ErrorBoundary', error, info)
+  }
+  render() {
+    if (!this.state.failed) return this.props.children
+    return (
+      <div className="error-fallback" role="alert">
+        <h2>¡Ups! Algo no salió como esperábamos.</h2>
+        <p>Pero las empanadas siguen calientes. Recargá la página para intentarlo de nuevo.</p>
+        <button className="button button-primary" type="button" onClick={() => window.location.reload()}>
+          Recargar
+        </button>
+      </div>
+    )
+  }
 }
 
 export function WhatsApp({ children = 'Consultar por WhatsApp', message, className = 'button button-outline' }: { children?: ReactNode; message?: string; className?: string }) {

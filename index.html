@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://maps.google.com https://www.google.com; frame-src https://www.google.com https://maps.google.com; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'" />
     <meta name="theme-color" content="#170f0a" />
     <link rel="icon" href="%BASE_URL%logo-mordida.svg" />
     <title>La Casa de la Empanada — El sabor del norte, en cada mordisco</title>
@@ -13,6 +15,14 @@
     <meta property="og:image" content="%BASE_URL%images/hero.webp" />
   </head>
   <body>
+    <noscript>
+      <div style="min-height:100dvh;display:grid;place-items:center;background:#170f0a;color:#f5ebdd;font-family:Georgia,serif;text-align:center;padding:2rem">
+        <div>
+          <h1 style="font-size:2rem;margin:0 0 1rem">La Casa de la Empanada</h1>
+          <p style="margin:0">Necesitás activar JavaScript para ver la experiencia 3D y hacer tu pedido.</p>
+        </div>
+      </div>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

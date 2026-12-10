@@ -311,6 +311,9 @@ html { overscroll-behavior-y:none; }
 .qty-count { min-width:20px; text-align:center; font-weight:800; }
 
 /* ===== Líneas del norte que se dibujan con el scroll ===== */
+.error-fallback { display:grid; place-items:center; gap:1rem; min-height:60dvh; padding:4rem 2rem; text-align:center; background:#170f0a; color:#f5ebdd; }
+.error-fallback h2 { font-size:clamp(1.8rem, 4vw, 2.6rem); }
+.error-fallback p { color:#ded0c2; max-width:36rem; }
 .draw-line { display:block; overflow:visible; }
 .line-band { background:#15110f; color:rgba(231,185,107,.7); padding:14px 0 4px; }
 .line-band .draw-line { width:min(94%, 1150px); height:auto; margin-inline:auto; }

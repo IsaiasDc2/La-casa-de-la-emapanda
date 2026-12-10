@@ -2,7 +2,7 @@
 
 import { useRef } from 'react'
 import { ArrowUpRight, ShoppingBag } from 'lucide-react'
-import { Brand, Kicker, Photo, WhatsApp } from './components/ui'
+import { Brand, ErrorBoundary, Kicker, Photo, WhatsApp } from './components/ui'
 import { Navigation, Contact, Footer } from './components/Location'
 import { Catalog } from './components/Catalog'
 import { Story, useStoryMotion } from './components/Story'
@@ -17,6 +17,7 @@ export default function App() {
       <a className="skip" href="#contenido">Ir al contenido</a>
       <Navigation />
       <main id="contenido">
+        <ErrorBoundary>
         <Journey />
         <div className="valley-band">
           <div className="wrap flex flex-wrap items-center justify-between gap-x-5 gap-y-1">
@@ -61,6 +62,7 @@ export default function App() {
             </div>
           </div>
         </section>
+        </ErrorBoundary>
       </main>
       <Footer />
     </div>
