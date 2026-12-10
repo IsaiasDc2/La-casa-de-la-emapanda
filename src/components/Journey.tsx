@@ -28,6 +28,9 @@ export function Journey() {
   const progressRef = useRef(0)
   const labelRef = useRef<HTMLSpanElement>(null)
   const railRef = useRef<HTMLDivElement>(null)
+  const railDotsRef = useRef<NodeListOf<Element> | null>(null)
+  const lastSceneRef = useRef(0)
+  const invalidateRef = useRef<(() => void) | null>(null)
   const [ready, setReady] = useState(false)
   const [sceneMounted, setSceneMounted] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -68,6 +71,10 @@ export function Journey() {
   }, [reduced])
 
   useEffect(() => {
+    railDotsRef.current = railRef.current?.querySelectorAll('[data-dot]') ?? null
+  }, [reduced])
+
+  useEffect(() => {
     if (reduced) return
     gsap.registerPlugin(ScrollTrigger)
     ScrollTrigger.config({ ignoreMobileResize: true })
@@ -81,12 +88,18 @@ export function Journey() {
           trigger: section,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.3,
+          scrub: true,
           onUpdate: self => {
-            progressRef.current = self.progress
-            const idx = sceneIndex(self.progress)
-            if (labelRef.current) labelRef.current.textContent = `0${idx + 1} / 06 — ${SCENE_NAMES[idx]}`
-            railRef.current?.querySelectorAll('[data-dot]').forEach((dot, i) => dot.classList.toggle('is-active', i === idx))
+            const next = self.progress
+            if (Math.abs(next - progressRef.current) < 0.0002) return
+            progressRef.current = next
+            if (invalidateRef.current) invalidateRef.current()
+            const idx = sceneIndex(next)
+            if (idx !== lastSceneRef.current) {
+              lastSceneRef.current = idx
+              if (labelRef.current) labelRef.current.textContent = `0${idx + 1} / 06 — ${SCENE_NAMES[idx]}`
+              railDotsRef.current?.forEach((dot, i) => dot.classList.toggle('is-active', i === idx))
+            }
           },
         },
       })
@@ -182,6 +195,9 @@ export function Journey() {
                 active={active}
                 onReady={() => setReady(true)}
                 onError={() => setFailed(true)}
+                registerInvalidate={fn => {
+                  invalidateRef.current = fn
+                }}
               />
             </Suspense>
           )}

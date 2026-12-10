@@ -185,7 +185,7 @@ export function IngredientsOrbit({ groupRef }: { groupRef: React.RefObject<THREE
       ITEMS.map((_, i) => {
         const a = (i / ITEMS.length) * Math.PI * 2
         return {
-          pos: [Math.cos(a) * 2.35, 0.45 + Math.sin(i * 2.4) * 0.32, Math.sin(a) * 2.35] as [number, number, number],
+          pos: [Math.cos(a) * 2.2, 0.45 + Math.sin(i * 2.4) * 0.32, Math.sin(a) * 2.2] as [number, number, number],
         }
       }),
     [],

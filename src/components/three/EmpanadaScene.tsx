@@ -9,27 +9,29 @@ import { IngredientsOrbit } from './IngredientsOrbit'
 import { glowTexture } from './textures'
 
 const STOPS_P = [0, 0.16, 0.34, 0.5, 0.66, 0.84, 1]
+// Composición por escena: posición de la empanada y mira de cámara coordinadas.
+// Desktop: la protagonista va al centro-derecha o centrada según el panel de texto de cada escena.
 const EMP_POS: [number, number, number][] = [
-  [2.05, -0.1, 0],
-  [2.2, -0.15, -0.4],
-  [0.35, -0.1, 0],
-  [-1.9, -0.05, 0],
-  [-1.7, 0, 0],
-  [0, 0.05, -0.3],
-  [0, 0.05, -0.3],
+  [1.35, -0.1, 0],
+  [1.5, -0.15, -0.5],
+  [0.2, -0.15, 0.2],
+  [-1.5, 0, 0],
+  [-0.9, 0.05, 0],
+  [0, 0.1, -0.3],
+  [0, 0.1, -0.3],
 ]
 const LOOK_OFF: [number, number, number][] = [
-  [-1.5, 0, 0],
-  [-0.6, 0.15, -0.6],
-  [-0.15, -0.3, 0.2],
-  [1.0, 0.15, 0],
-  [0.55, 0, 0],
-  [0, 0.32, -0.2],
-  [0, 0.32, -0.2],
+  [-0.85, 0, 0],
+  [-0.5, 0.1, -0.3],
+  [-0.1, -0.25, 0.15],
+  [0.5, 0.1, 0],
+  [0.3, 0, 0],
+  [0, 0.3, -0.2],
+  [0, 0.3, -0.2],
 ]
-const AZ = [36, 78, 20, -18, 22, 4, -10]
-const EL = [19, 9, 24, 16, 38, 20, 15]
-const DIST = [9.4, 10.2, 5.4, 9.6, 7.8, 11.4, 10.6]
+const AZ = [36, 72, 18, -16, 20, 4, -8]
+const EL = [17, 9, 22, 15, 34, 19, 14]
+const DIST = [8.8, 9.6, 5.2, 9.0, 7.4, 10.8, 10.0]
 
 const ss = (p: number, a: number, b: number) => THREE.MathUtils.smoothstep(THREE.MathUtils.clamp(p, a, b), a, b)
 const win = (p: number, a: number, b: number, c: number, d: number) => ss(p, a, b) * (1 - ss(p, c, d))
@@ -95,13 +97,21 @@ function VariantEmp({ tint, position, rotationY, scale = 1, lite = false }: { ti
   )
 }
 
-function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: RefObject<number>; mobile: boolean; reduced?: boolean }) {
-  const motionF = reduced ? 0 : 1
-  // En celular/modo reducido se renderiza a fps tapados (demand + invalidación periódica).
+function InvalidateBridge({ register }: { register?: (fn: () => void) => void }) {
   const invalidate = useThree(s => s.invalidate)
   useEffect(() => {
-    if (!mobile && !reduced) return
-    const iv = setInterval(() => invalidate(), reduced ? 120 : 33)
+    register?.(() => invalidate())
+  }, [invalidate, register])
+  return null
+}
+
+function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: RefObject<number>; mobile: boolean; reduced?: boolean }) {
+  const motionF = reduced ? 0 : 1
+  // fps tapados por dispositivo: celular ~30, escritorio ~50, reducido ~8 (demand + invalidación).
+  const invalidate = useThree(s => s.invalidate)
+  useEffect(() => {
+    const ms = reduced ? 120 : mobile ? 33 : 20
+    const iv = setInterval(() => invalidate(), ms)
     return () => clearInterval(iv)
   }, [mobile, reduced, invalidate])
   const mainRef = useRef<THREE.Group>(null)
@@ -169,7 +179,7 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
     if (reduced) {
       // Banner fijo: cámara más cerca y centrada que en el recorrido a pantalla completa.
       dist = mobile ? 6.4 : 5.6
-      tmpLook.set(mobile ? -0.55 : -1.1, -0.05, 0)
+      tmpLook.set(mobile ? -0.25 : -1.1, -0.05, 0)
     }
 
     const openT = win(p, 0.255, 0.325, 0.405, 0.47)
@@ -181,14 +191,14 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
     if (s.mobileF > 0.01) dist *= 1 + 0.5 * s.mobileF * closeup
     const glow = win(p, 0.66, 0.74, 0.74, 0.84)
 
-    s.emp.x = THREE.MathUtils.damp(s.emp.x, tmpEmp.x, 7, d)
-    s.emp.y = THREE.MathUtils.damp(s.emp.y, tmpEmp.y, 7, d)
-    s.emp.z = THREE.MathUtils.damp(s.emp.z, tmpEmp.z, 7, d)
-    s.open = THREE.MathUtils.damp(s.open, openT, 5, d)
-    s.ing = THREE.MathUtils.damp(s.ing, ingT, 5, d)
-    s.flap = THREE.MathUtils.damp(s.flap, flapTarget, 5, d)
-    s.prep = THREE.MathUtils.damp(s.prep, prepWin, 5, d)
-    s.variants = THREE.MathUtils.damp(s.variants, variantsTarget, 6, d)
+    s.emp.x = THREE.MathUtils.damp(s.emp.x, tmpEmp.x, 14, d)
+    s.emp.y = THREE.MathUtils.damp(s.emp.y, tmpEmp.y, 14, d)
+    s.emp.z = THREE.MathUtils.damp(s.emp.z, tmpEmp.z, 14, d)
+    s.open = THREE.MathUtils.damp(s.open, openT, 9, d)
+    s.ing = THREE.MathUtils.damp(s.ing, ingT, 9, d)
+    s.flap = THREE.MathUtils.damp(s.flap, flapTarget, 9, d)
+    s.prep = THREE.MathUtils.damp(s.prep, prepWin, 9, d)
+    s.variants = THREE.MathUtils.damp(s.variants, variantsTarget, 11, d)
 
     // Rotación de la protagonista: gira suave y encarándose a la cámara en la preparación.
     if (s.prep > 0.03 || s.variants > 0.03) {
@@ -236,7 +246,7 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
     if (variantsRef.current) {
       variantsRef.current.position.set(s.emp.x, s.emp.y + 0.18, s.emp.z - 0.2)
       variantsRef.current.rotation.y = THREE.MathUtils.damp(variantsRef.current.rotation.y, -0.1, 2, d)
-      variantsRef.current.scale.setScalar(Math.max(0.001, s.variants * (1 - 0.3 * s.mobileF)))
+      variantsRef.current.scale.setScalar(Math.max(0.001, s.variants * (1 - 0.45 * s.mobileF)))
       variantsRef.current.visible = s.variants > 0.01
     }
     if (ovenLightRef.current) {
@@ -248,23 +258,21 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
       particlesRef.current.position.y = Math.sin(t * 0.24) * 0.18 * motionF
     }
 
-    // Cámara cinematográfica + parallax leve con el puntero.
-    if (!reduced) tmpLook.x *= 1 - 0.6 * s.mobileF
+    // Cámara cinematográfica: sigue el scroll 1:1 (sin parallax de puntero que compite con el gesto).
+    if (!reduced) tmpLook.x *= 1 - 0.75 * s.mobileF
     tmpLook.add(s.emp)
     tmpLook.y += (reduced ? 0.25 : -1.4) * s.mobileF
-    s.look.x = THREE.MathUtils.damp(s.look.x, tmpLook.x, 9, d)
-    s.look.y = THREE.MathUtils.damp(s.look.y, tmpLook.y, 9, d)
-    s.look.z = THREE.MathUtils.damp(s.look.z, tmpLook.z, 9, d)
-    const px = three.pointer.x * 0.35 * motionF
-    const py = three.pointer.y * 0.18 * motionF
+    s.look.x = THREE.MathUtils.damp(s.look.x, tmpLook.x, 18, d)
+    s.look.y = THREE.MathUtils.damp(s.look.y, tmpLook.y, 18, d)
+    s.look.z = THREE.MathUtils.damp(s.look.z, tmpLook.z, 18, d)
     tmpCam.set(
-      s.look.x + dist * Math.cos(el) * Math.sin(az) + px,
-      s.look.y + dist * Math.sin(el) + py,
+      s.look.x + dist * Math.cos(el) * Math.sin(az),
+      s.look.y + dist * Math.sin(el),
       s.look.z + dist * Math.cos(el) * Math.cos(az),
     )
-    three.camera.position.x = THREE.MathUtils.damp(three.camera.position.x, tmpCam.x, 9, d)
-    three.camera.position.y = THREE.MathUtils.damp(three.camera.position.y, tmpCam.y, 9, d)
-    three.camera.position.z = THREE.MathUtils.damp(three.camera.position.z, tmpCam.z, 9, d)
+    three.camera.position.x = THREE.MathUtils.damp(three.camera.position.x, tmpCam.x, 18, d)
+    three.camera.position.y = THREE.MathUtils.damp(three.camera.position.y, tmpCam.y, 18, d)
+    three.camera.position.z = THREE.MathUtils.damp(three.camera.position.z, tmpCam.z, 18, d)
     three.camera.lookAt(s.look)
   })
 
@@ -278,12 +286,12 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
         intensity={2.25}
         color="#ffb066"
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[mobile ? 1024 : 2048, mobile ? 1024 : 2048]}
         shadow-bias={-0.0004}
-        shadow-camera-left={-12}
-        shadow-camera-right={12}
-        shadow-camera-top={12}
-        shadow-camera-bottom={-12}
+        shadow-camera-left={-9}
+        shadow-camera-right={9}
+        shadow-camera-top={9}
+        shadow-camera-bottom={-9}
         shadow-camera-far={40}
       />
       <directionalLight position={[-7, 3.5, -6]} intensity={0.75} color="#ff8a4a" />
@@ -337,6 +345,7 @@ export default function EmpanadaScene({
   reduced = false,
   onReady,
   onError,
+  registerInvalidate,
 }: {
   progressRef: RefObject<number>
   mobile: boolean
@@ -344,14 +353,15 @@ export default function EmpanadaScene({
   reduced?: boolean
   onReady?: () => void
   onError?: () => void
+  registerInvalidate?: (fn: () => void) => void
 }) {
   return (
     <Canvas
       shadows="percentage"
-      dpr={mobile ? [1, 1.25] : [1, 1.75]}
-      frameloop={active ? (mobile || reduced ? 'demand' : 'always') : 'never'}
+      dpr={mobile ? [1, 1.25] : [1, 1.5]}
+      frameloop={active ? 'demand' : 'never'}
       camera={{ fov: 44, near: 0.1, far: 140, position: [5.4, 1.6, 7.6] }}
-      gl={{ antialias: !mobile, powerPreference: 'high-performance', alpha: true }}
+      gl={{ antialias: !mobile, powerPreference: 'high-performance', alpha: true, stencil: false }}
       onCreated={({ gl }) => {
         gl.toneMappingExposure = 1.06
         onReady?.()
@@ -360,6 +370,7 @@ export default function EmpanadaScene({
       aria-hidden="true"
     >
       <Suspense fallback={null}>
+        <InvalidateBridge register={registerInvalidate} />
         <SceneContent progressRef={progressRef} mobile={mobile} reduced={reduced} />
       </Suspense>
     </Canvas>
