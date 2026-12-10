@@ -104,7 +104,7 @@ function empanadaShellGeometry(topAmp: number, botAmp: number, seed = 1) {
 }
 
 /** Punto del borde curvo (donde va el repulgue), siguiendo la misma silueta de la masa. */
-function rimPoint(a: number, z: number, radial = 0.995) {
+function rimPoint(a: number, z: number, radial = 1.0) {
   const x = Math.cos(a) * R * SX * radial
   const y = Math.sin(a) * R * radial * (1 - 0.1 * Math.pow(Math.abs(Math.cos(a)), 8))
   return new THREE.Vector3(x, y, z)
@@ -308,8 +308,8 @@ export function EmpanadaClosed({ tint, seed = 5, lite = false }: { tint: Empanad
       <mesh geometry={geo} castShadow receiveShadow>
         <Crust color={tint.shell} />
       </mesh>
-      <Braid z={0.3} color={tint.braid} radial={0.95} lite={lite} />
-      <Braid z={-0.1} color={tint.braid} radial={0.965} scale={0.75} lite={lite} />
+      {/* una sola union: la costura va sobre el filo donde se encuentran las dos masas */}
+      <Braid z={0.02} color={tint.braid} radial={1.0} lite={lite} />
     </group>
   )
 }
@@ -350,8 +350,7 @@ export function EmpanadaPrep({
           <Crust color={tint.shell} />
         </mesh>
         <group ref={braidWrapRef} position={[0, 0, 0.06]}>
-          <Braid z={0.24} color={tint.braid} radial={0.95} lite={lite} />
-          <Braid z={-0.14} color={tint.braid} radial={0.965} scale={0.75} lite={lite} />
+          <Braid z={0.02} color={tint.braid} radial={1.0} lite={lite} />
         </group>
       </group>
     </group>
@@ -375,13 +374,16 @@ export function OpenEmpanada({ tint, lite = false }: { tint: EmpanadaTint; lite?
         <mesh geometry={flapGeo} position={[0, 0, 0.05]} castShadow>
           <Crust color={tint.shell} />
         </mesh>
+        <group position={[0, 0, 0.05]}>
+          <Braid z={0.02} color={tint.braid} radial={1.0} lite={lite} />
+        </group>
       </group>
     </group>
   )
 }
 
 export const TINTS: Record<'horno' | 'frita' | 'suave', EmpanadaTint> = {
-  horno: { name: 'Al horno', shell: '#f2dcb4', braid: '#b0824c' },
-  frita: { name: 'Frita', shell: '#dba968', braid: '#8a5a28' },
-  suave: { name: 'Dorada suave', shell: '#f7e7c4', braid: '#a67c3f' },
+  horno: { name: 'Al horno', shell: '#f2dcb4', braid: '#96683a' },
+  frita: { name: 'Frita', shell: '#dba968', braid: '#7a4c20' },
+  suave: { name: 'Dorada suave', shell: '#f7e7c4', braid: '#8a652e' },
 }
