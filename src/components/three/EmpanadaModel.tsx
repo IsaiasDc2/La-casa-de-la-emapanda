@@ -120,7 +120,7 @@ function Braid({ z, color, scale = 1, lite = false, radial = 0.995 }: { z: numbe
   const cordGeo = useMemo(() => {
     const pts: THREE.Vector3[] = []
     for (let i = 0; i <= 24; i++) pts.push(rimPoint(Math.PI * 0.06 + (i / 24) * Math.PI * 0.88, z, radial))
-    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, 0.035, 8, false)
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, 0.05, 8, false)
   }, [z, radial])
   const knots = useMemo(() => {
     const arr: { pos: THREE.Vector3; rotZ: number; twist: number }[] = []
@@ -139,7 +139,7 @@ function Braid({ z, color, scale = 1, lite = false, radial = 0.995 }: { z: numbe
       {knots.map((k, i) => (
         <group key={i} position={k.pos} rotation={[0, 0, k.rotZ]}>
           <mesh rotation={[k.twist, 0, 0]} castShadow={!lite}>
-            <capsuleGeometry args={[0.045, 0.13, 4, 10]} />
+            <capsuleGeometry args={[0.062, 0.16, 4, 10]} />
             <meshStandardMaterial color={i % 2 === 0 ? light : color} roughness={0.78} map={crustTexture()} bumpMap={crustTexture()} bumpScale={0.4} />
           </mesh>
         </group>
