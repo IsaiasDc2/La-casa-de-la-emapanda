@@ -41,7 +41,7 @@ export function Contact() {
         <dl className="contact-list">
           <div><MapPin size={20} /><div><dt>Ubicación</dt><dd>{location.address || 'Dirección a confirmar'} · {city}</dd></div></div>
           <div><Clock3 size={20} /><div><dt>Horarios de atención</dt><dd>{location.hours || 'A confirmar'}</dd></div></div>
-          <div><Phone size={20} /><div><dt>Teléfono · WhatsApp</dt><dd>{location.phone ? <a href={`tel:+54${location.phone}`}>{location.phone}</a> : 'A confirmar'}</dd></div></div>
+          <div><Phone size={20} /><div><dt>Teléfono · WhatsApp</dt><dd>{location.phone ? <a className="phone-link" href={`tel:+54${location.phone}`}>{location.phone}</a> : 'A confirmar'}</dd></div></div>
           {location.instagram && <div><Camera size={20} /><div><dt>Instagram</dt><dd><a href={location.instagram} target="_blank" rel="noopener noreferrer">Ver perfil</a></dd></div></div>}
         </dl>
         <WhatsApp className="button button-primary">Consultar por WhatsApp</WhatsApp>

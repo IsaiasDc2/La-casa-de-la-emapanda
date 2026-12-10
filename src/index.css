@@ -146,6 +146,7 @@
   .contact-list svg { @apply mt-0.5 shrink-0; color:#702b32; }
   .contact-list dt { @apply text-sm font-extrabold; }
   .contact-list dd { @apply text-sm; color:#5a4033; }
+  .phone-link { display:inline-flex; align-items:center; min-height:44px; }
   .map { @apply p-3; border:1px solid #967765; background:#fff9f1; }
   .map iframe { @apply block w-full; height:clamp(250px,32vw,430px); border:0; background:#ead9c8; }
   .footer { @apply py-12; background:#15110f; }
@@ -325,7 +326,7 @@ html { overscroll-behavior-y:none; }
 .line-band .draw-line { width:min(94%, 1150px); height:auto; margin-inline:auto; }
 .journey-cerro { position:absolute; left:0; bottom:0; width:min(52%, 680px); height:auto; color:rgba(231,185,107,.5); z-index:1; }
 .scene-line { position:absolute; pointer-events:none; height:auto; }
-.scene-line-aves { top:100px; right:5vw; width:210px; color:rgba(245,235,221,.55); }
+.scene-line-aves { top:118px; right:7vw; width:210px; color:rgba(245,235,221,.55); }
 .scene-line-camino { bottom:14px; left:14%; width:72%; color:rgba(231,185,107,.4); }
 .scene-line-cardon { top:104px; left:4vw; width:118px; color:rgba(231,185,107,.5); }
 .scene-line-rio { top:104px; left:4vw; width:250px; color:rgba(245,235,221,.45); }
