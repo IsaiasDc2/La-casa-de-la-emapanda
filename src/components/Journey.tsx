@@ -36,7 +36,7 @@ export function Journey() {
   )
 
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 767px)')
+    const mq = window.matchMedia('(max-width: 900px)')
     const update = () => setMobile(mq.matches)
     update()
     mq.addEventListener('change', update)

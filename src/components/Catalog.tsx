@@ -74,7 +74,7 @@ export function Catalog() {
         <p className="catalog-note" aria-live="polite">
           {visible.length} variedades{restaurant.referencePrices && ' · Precios de referencia por unidad'}
         </p>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 product-grid">
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4 product-grid">
           {visible.map((product, i) => (
             <TiltCard key={product.id} index={i}>
               <Photo {...cookingPhotos[product.cooking]} className="product-photo" />
