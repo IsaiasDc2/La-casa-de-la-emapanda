@@ -75,7 +75,7 @@ function VariantEmp({ tint, position, rotationY, scale = 1, lite = false }: { ti
   return (
     <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       <Float speed={1.3} rotationIntensity={0.12} floatIntensity={0.3}>
-        <group rotation={[-0.88, 0, 0.05]} position={[0, -0.5, 0]}>
+        <group rotation={[-0.62, 0, 0.05]} position={[0, -0.5, 0]}>
           <EmpanadaClosed tint={tint} lite={lite} />
         </group>
       </Float>
@@ -196,7 +196,7 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
     }
     if (spinRef.current) spinRef.current.rotation.y = s.angle
     if (tiltRef.current) {
-      const targetTilt = -1.02 - s.prep * 0.5 + s.variants * 0.18
+      const targetTilt = -0.62 - s.prep * 0.73 + s.variants * 0.08
       tiltRef.current.rotation.x = THREE.MathUtils.damp(tiltRef.current.rotation.x, targetTilt, 4, d)
     }
     if (flapRef.current) flapRef.current.rotation.x = -2.7 * s.flap
@@ -283,7 +283,7 @@ function SceneContent({ progressRef, mobile, reduced = false }: { progressRef: R
       {/* protagonista */}
       <group ref={mainRef}>
         <group ref={spinRef}>
-          <group ref={tiltRef} rotation={[-1.02, 0, 0.05]}>
+          <group ref={tiltRef} rotation={[-0.62, 0, 0.05]}>
             <group position={[0, -0.72, 0]}>
               <EmpanadaPrep flapRef={flapRef} fillingRef={fillingRef} braidWrapRef={braidWrapRef} tint={TINTS.horno} lite={mobile} />
             </group>

@@ -134,13 +134,13 @@ function Braid({ z, color, scale = 1, lite = false, radial = 0.995 }: { z: numbe
   return (
     <group scale={scale}>
       <mesh geometry={cordGeo} castShadow={!lite}>
-        <meshStandardMaterial color={dark} roughness={0.88} />
+        <meshStandardMaterial color={dark} roughness={0.85} map={crustTexture()} bumpMap={crustTexture()} bumpScale={0.5} />
       </mesh>
       {knots.map((k, i) => (
         <group key={i} position={k.pos} rotation={[0, 0, k.rotZ]}>
           <mesh rotation={[k.twist, 0, 0]} castShadow={!lite}>
-            <capsuleGeometry args={[0.072, 0.2, 4, 10]} />
-            <meshStandardMaterial color={i % 2 === 0 ? light : color} roughness={0.8} />
+            <capsuleGeometry args={[0.08, 0.22, 4, 10]} />
+            <meshStandardMaterial color={i % 2 === 0 ? light : color} roughness={0.78} map={crustTexture()} bumpMap={crustTexture()} bumpScale={0.4} />
           </mesh>
         </group>
       ))}
@@ -192,16 +192,16 @@ export function Filling({ seed = 11, lite = false }: { seed?: number; flat?: boo
     mesh.castShadow = !lite
     const dummy = new THREE.Object3D()
     const col = new THREE.Color()
-    const centers = [[-0.52, 0.48], [0.18, 0.7], [0.66, 0.42]] as const
+    const centers = [[-0.62, 0.34], [0.0, 0.62], [0.68, 0.32]] as const
     for (let i = 0; i < count; i++) {
       const cen = centers[Math.floor(rand() * centers.length)]
-      let x = cen[0] + (rand() - 0.5) * 1.15
+      let x = cen[0] + (rand() - 0.5) * 1.35
       let y = cen[1] + (rand() - 0.5) * 0.75
       const rad = Math.hypot(x / SX, y)
       if (rad > R - 0.28) { const k = (R - 0.28) / rad; x *= k; y *= k }
       y = Math.max(0.07, y)
       const s = 0.05 + rand() * 0.06
-      dummy.position.set(x, y, 0.3 + rand() * 0.14)
+      dummy.position.set(x, y, Math.max(0.2, 0.44 - Math.min(...centers.map(cn => Math.hypot(x - cn[0], y - cn[1]))) * 0.18) + rand() * 0.08)
       dummy.rotation.set(rand() * 3, rand() * 3, rand() * 3)
       dummy.scale.set(s * 1.5, s * 0.85, s * 1.1)
       dummy.updateMatrix()
@@ -222,16 +222,16 @@ export function Filling({ seed = 11, lite = false }: { seed?: number; flat?: boo
     const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.42, envMapIntensity: 0.4 })
     const mesh = new THREE.InstancedMesh(geo, mat, count)
     const dummy = new THREE.Object3D()
-    const centers = [[-0.52, 0.48], [0.18, 0.7], [0.66, 0.42]] as const
+    const centers = [[-0.62, 0.34], [0.0, 0.62], [0.68, 0.32]] as const
     for (let i = 0; i < count; i++) {
       const cen = centers[Math.floor(rand() * centers.length)]
-      let x = cen[0] + (rand() - 0.5) * 1.05
+      let x = cen[0] + (rand() - 0.5) * 1.25
       let y = cen[1] + (rand() - 0.5) * 0.7
       const rad = Math.hypot(x / SX, y)
       if (rad > R - 0.3) { const k = (R - 0.3) / rad; x *= k; y *= k }
       y = Math.max(0.07, y)
       const s = 0.06 + rand() * 0.07
-      dummy.position.set(x, y, 0.36 + rand() * 0.12)
+      dummy.position.set(x, y, Math.max(0.24, 0.5 - Math.min(...centers.map(cn => Math.hypot(x - cn[0], y - cn[1]))) * 0.18) + rand() * 0.08)
       dummy.rotation.set(rand() * 3, rand() * 3, rand() * 3)
       dummy.scale.set(s * 1.6, s, s * 1.2)
       dummy.updateMatrix()
@@ -246,9 +246,9 @@ export function Filling({ seed = 11, lite = false }: { seed?: number; flat?: boo
   const mound = useMemo(
     () =>
       [
-        { pos: [-0.52, 0.48, 0.1] as const, scale: [1.0, 0.56, 0.24] as const, rot: 0.4 },
-        { pos: [0.18, 0.7, 0.14] as const, scale: [1.12, 0.62, 0.27] as const, rot: -0.3 },
-        { pos: [0.66, 0.42, 0.09] as const, scale: [0.85, 0.5, 0.22] as const, rot: 0.9 },
+        { pos: [-0.62, 0.34, 0.1] as const, scale: [1.05, 0.62, 0.26] as const, rot: 0.4 },
+        { pos: [0.0, 0.62, 0.14] as const, scale: [1.15, 0.66, 0.3] as const, rot: -0.3 },
+        { pos: [0.68, 0.32, 0.09] as const, scale: [0.9, 0.55, 0.24] as const, rot: 0.9 },
       ],
     [],
   )
@@ -308,7 +308,7 @@ export function EmpanadaClosed({ tint, seed = 5, lite = false }: { tint: Empanad
       <mesh geometry={geo} castShadow receiveShadow>
         <Crust color={tint.shell} />
       </mesh>
-      <Braid z={0.34} color={tint.braid} radial={0.94} lite={lite} />
+      <Braid z={0.34} color={tint.braid} radial={0.93} lite={lite} />
       <Braid z={-0.13} color={tint.braid} radial={0.97} scale={0.94} lite={lite} />
     </group>
   )
@@ -350,7 +350,7 @@ export function EmpanadaPrep({
           <Crust color={tint.shell} />
         </mesh>
         <group ref={braidWrapRef} position={[0, 0, 0.06]}>
-          <Braid z={0.28} color={tint.braid} radial={0.94} lite={lite} />
+          <Braid z={0.28} color={tint.braid} radial={0.93} lite={lite} />
           <Braid z={-0.19} color={tint.braid} radial={0.97} scale={0.94} lite={lite} />
         </group>
       </group>
@@ -367,7 +367,9 @@ export function OpenEmpanada({ tint, lite = false }: { tint: EmpanadaTint; lite?
       <mesh geometry={baseGeo} position={[0, 0, -0.02]} castShadow receiveShadow>
         <Crust color="#eec27f" />
       </mesh>
-      <Filling seed={47} lite={lite} />
+      <group position={[0, 0, -0.08]}>
+        <Filling seed={47} lite={lite} />
+      </group>
       <Steam />
       <group rotation={[-2.8, 0, 0]}>
         <mesh geometry={flapGeo} position={[0, 0, 0.05]} castShadow>
