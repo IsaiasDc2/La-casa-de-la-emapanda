@@ -126,9 +126,10 @@ export function Journey() {
         cur.z += (tz - cur.z) * 0.08
         cur.rx += (trx - cur.rx) * 0.06
         cur.ry += (try_ - cur.ry) * 0.06
-        // Al avanzar, el plato sube: nunca queda bajo los paneles de texto.
-        const rise = -prog * window.innerHeight * 0.07
-        el.style.transform = `translate3d(${cur.x * 14}px, ${cur.y * 10 + rise}px, 0) rotateX(${cur.rx}deg) rotateY(${cur.ry}deg) scale(${cur.z})`
+        // Al avanzar, el plato sube y se achica: nunca queda bajo los paneles de texto.
+        const rise = -prog * window.innerHeight * 0.18
+        const shrink = 1 - prog * 0.28
+        el.style.transform = `translate3d(${cur.x * 14}px, ${cur.y * 10 + rise}px, 0) rotateX(${cur.rx}deg) rotateY(${cur.ry}deg) scale(${cur.z * shrink})`
         const canvas = el.querySelector('canvas')
         if (canvas) {
           ;(canvas as HTMLCanvasElement & { __parallax?: { x: number; y: number } }).__parallax = { x: cur.x, y: cur.y }
@@ -198,8 +199,14 @@ export function Journey() {
         scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: true },
       })
       gsap.to('.plate-shadow', {
-        scale: 1.15,
-        opacity: 0.5,
+        y: () => -window.innerHeight * 0.12,
+        scale: 0.8,
+        opacity: 0.55,
+        ease: 'none',
+        scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: true },
+      })
+      gsap.to('.plate-parallax', {
+        y: () => -window.innerHeight * 0.04,
         ease: 'none',
         scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: true },
       })
