@@ -120,13 +120,15 @@ export function Journey() {
         const ty = pointerRef.current.y
         cur.x += (tx - cur.x) * 0.06
         cur.y += (ty - cur.y) * 0.06
-        const tz = 1 + prog * 0.35 + (1 - Math.abs(cur.x)) * 0.02
+        const tz = 1 + prog * 0.12 + (1 - Math.abs(cur.x)) * 0.02
         const trx = -cur.y * 3.5
         const try_ = cur.x * 4.5
         cur.z += (tz - cur.z) * 0.08
         cur.rx += (trx - cur.rx) * 0.06
         cur.ry += (try_ - cur.ry) * 0.06
-        el.style.transform = `translate3d(${cur.x * 14}px, ${cur.y * 10}px, 0) rotateX(${cur.rx}deg) rotateY(${cur.ry}deg) scale(${cur.z})`
+        // Al avanzar, el plato sube: nunca queda bajo los paneles de texto.
+        const rise = -prog * window.innerHeight * 0.07
+        el.style.transform = `translate3d(${cur.x * 14}px, ${cur.y * 10 + rise}px, 0) rotateX(${cur.rx}deg) rotateY(${cur.ry}deg) scale(${cur.z})`
         const canvas = el.querySelector('canvas')
         if (canvas) {
           ;(canvas as HTMLCanvasElement & { __parallax?: { x: number; y: number } }).__parallax = { x: cur.x, y: cur.y }
