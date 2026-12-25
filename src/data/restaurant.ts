@@ -27,9 +27,9 @@ type Cooking = Exclude<Category, 'Todas'>
 type Product = { id: number; name: string; description: string; cooking: Cooking; price: number }
 
 export const cookingPhotos = {
-  'Al horno': { name: 'empanadas-artesanales', alt: 'Empanadas doradas con repulgue trenzado' },
+  'Al horno': { name: 'empanadas-artesanales', alt: 'Empanadas doradas con repulgue trenzado', mobile: 'empanadas-artesanales-mobile' },
   Fritas: { name: 'empanadas-fritas', alt: 'Empanadas doradas servidas en una fuente de barro' },
-} satisfies Record<Cooking, { name: string; alt: string }>
+} satisfies Record<Cooking, { name: string; alt: string; mobile?: string }>
 
 export const products: Product[] = [
   { id: 1, name: 'Carne al horno', description: 'Relleno de carne en una masa dorada al horno.', cooking: 'Al horno', price: 2800 },

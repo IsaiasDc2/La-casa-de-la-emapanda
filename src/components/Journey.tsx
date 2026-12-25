@@ -72,6 +72,8 @@ export function Journey() {
     if (reduced) return
     const DOE = window.DeviceOrientationEvent as unknown as OrientationEvent | undefined
     if (!DOE) return
+    // En desktop el parallax va con el cursor; el giroscopio solo se ofrece en táctil.
+    if (!window.matchMedia('(pointer: coarse)').matches) return
     if (typeof DOE.requestPermission === 'function') {
       setGyroOffer(true)
       return undefined
@@ -114,7 +116,7 @@ export function Journey() {
     const tick = () => {
       const el = plateRef.current
       if (el && active) {
-        const p = (el.closest('.journey') as HTMLElement | null)?.dataset.prog
+        const p = sectionRef.current?.dataset.prog
         const prog = p ? parseFloat(p) : 0
         const tx = pointerRef.current.x
         const ty = pointerRef.current.y
@@ -130,10 +132,6 @@ export function Journey() {
         const rise = -prog * window.innerHeight * 0.18
         const shrink = 1 - prog * 0.28
         el.style.transform = `translate3d(${cur.x * 14}px, ${cur.y * 10 + rise}px, 0) rotateX(${cur.rx}deg) rotateY(${cur.ry}deg) scale(${cur.z * shrink})`
-        const canvas = el.querySelector('canvas')
-        if (canvas) {
-          ;(canvas as HTMLCanvasElement & { __parallax?: { x: number; y: number } }).__parallax = { x: cur.x, y: cur.y }
-        }
       }
       raf = requestAnimationFrame(tick)
     }
@@ -205,11 +203,7 @@ export function Journey() {
         ease: 'none',
         scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: true },
       })
-      gsap.to('.plate-parallax', {
-        y: () => -window.innerHeight * 0.04,
-        ease: 'none',
-        scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: true },
-      })
+      // El transform del plato lo maneja el rAF de arriba; acá no se anima para no pisarlo.
     }, section)
     return () => ctx.revert()
   }, [reduced])
@@ -273,7 +267,7 @@ export function Journey() {
               </div>
               {gyroOffer && !gyroReady && (
                 <button type="button" className="gyro-button" onClick={enableGyro}>
-                  Mové el teléfono: activar el efecto 3D
+                  Mové el teléfono: activar el movimiento
                 </button>
               )}
             </div>
@@ -293,7 +287,7 @@ export function Journey() {
           </div>
         </div>
 
-        <div className="journey-scene scene-bottom-left" data-scene="1" aria-hidden="false">
+        <div className="journey-scene scene-bottom-left" data-scene="1">
           <JourneyLine variant="aves" className="scene-line scene-line-aves" />
           <div className="wrap journey-scene-inner">
             <div className="scene-copy scene-copy-sm">

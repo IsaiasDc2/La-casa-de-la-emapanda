@@ -82,8 +82,8 @@ export function ParallaxPlate({ active, pointerRef }: { active: boolean; pointer
       img.src = url
       return tex
     }
-    const texImg = loadTex('images/empanada-plato.webp', 0)
-    const texDepth = loadTex('images/empanada-depth.webp', 1)
+    const texImg = loadTex(`${import.meta.env.BASE_URL}images/empanada-plato.webp`, 0)
+    const texDepth = loadTex(`${import.meta.env.BASE_URL}images/empanada-depth.webp`, 1)
 
     const resize = () => {
       const wrap = wrapRef.current

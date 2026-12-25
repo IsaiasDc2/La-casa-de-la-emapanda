@@ -142,7 +142,9 @@ export function Catalog() {
             ) : (
               <p className="body-copy py-6">Todavía no elegiste ningún sabor. Elegí una empanada y tocá «Pedir» para sumarla.</p>
             )}
-            <button className="text-link mt-3" onClick={() => setOpen(false)}>Seguir eligiendo</button>
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <button className="text-link" onClick={() => setOpen(false)}>Seguir eligiendo</button>
+            </div>
           </div>
         </dialog>
       </div>
