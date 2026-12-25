@@ -8,6 +8,8 @@ import { useEffect, useRef } from 'react'
 export function ParallaxPlate({ active, pointerRef }: { active: boolean; pointerRef: React.RefObject<{ x: number; y: number }> }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
+  const activeRef = useRef(active)
+  const startLoopRef = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -17,6 +19,7 @@ export function ParallaxPlate({ active, pointerRef }: { active: boolean; pointer
 
     let raf = 0
     let disposed = false
+    let running = false
     const cur = { x: 0, y: 0 }
 
     const VS = `attribute vec2 p; varying vec2 vUv; void main(){ vUv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`
@@ -113,7 +116,9 @@ export function ParallaxPlate({ active, pointerRef }: { active: boolean; pointer
     }
 
     const tick = () => {
-      if (disposed) return
+      running = false
+      // Fuera de pantalla: return temprano, sin reprogramar el rAF.
+      if (disposed || !activeRef.current) return
       const tx = pointerRef.current?.x ?? 0
       const ty = pointerRef.current?.y ?? 0
       const dx = tx - cur.x
@@ -123,15 +128,24 @@ export function ParallaxPlate({ active, pointerRef }: { active: boolean; pointer
         cur.y += dy * 0.08
         draw()
       }
+      running = true
       raf = requestAnimationFrame(tick)
     }
-    raf = requestAnimationFrame(tick)
+    const startLoop = () => {
+      if (disposed || running || !activeRef.current) return
+      running = true
+      raf = requestAnimationFrame(tick)
+    }
+    startLoopRef.current = startLoop
+    startLoop()
     resize()
     const ro = new ResizeObserver(resize)
     if (wrapRef.current) ro.observe(wrapRef.current)
 
     return () => {
       disposed = true
+      running = false
+      if (startLoopRef.current === startLoop) startLoopRef.current = null
       cancelAnimationFrame(raf)
       ro.disconnect()
       gl.deleteTexture(texImg)
@@ -142,10 +156,13 @@ export function ParallaxPlate({ active, pointerRef }: { active: boolean; pointer
   }, [])
 
   // Pausa cuando la sección no está visible o el canvas debe apagarse (movimiento reducido).
+  // Al volver visible se rearma el loop; programa, texturas y frame quedan vivos.
   useEffect(() => {
+    activeRef.current = active
     const wrap = wrapRef.current
     if (!wrap) return
     wrap.style.visibility = active ? 'visible' : 'hidden'
+    if (active) startLoopRef.current?.()
   }, [active])
 
   return (

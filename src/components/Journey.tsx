@@ -109,13 +109,15 @@ export function Journey() {
   }
 
   // Parallax continuo + zoom del plato según el scroll (todo con transform, sin layout).
+  // Fuera de pantalla el loop no se reprograma (return temprano) y se rearma al volver visible.
   useEffect(() => {
-    if (reduced) return
+    if (reduced || !active) return
     let raf = 0
     const cur = { x: 0, y: 0, z: 1, rx: 0, ry: 0 }
     const tick = () => {
+      if (!active) return
       const el = plateRef.current
-      if (el && active) {
+      if (el) {
         const p = sectionRef.current?.dataset.prog
         const prog = p ? parseFloat(p) : 0
         const tx = pointerRef.current.x
